@@ -259,7 +259,8 @@ test('plan: days beyond the forecast get stops without weather', async () => {
 test('search: settlements returned, nature names left out', async () => {
   const res = await fetch(`${base}/api/search?q=Lilleh`);
   const data = await res.json();
-  assert.deepEqual(data.results.map((r) => r.name), ['Lillehammer']);
+  assert.equal(data.results[0].name, 'Lillehammer');
+  assert.ok(!data.results.some((r) => r.name === 'Lillehammervatnet'), 'nature names left out');
 });
 
 const MEL = { name: 'Melbourne', lat: -37.814, lon: 144.963 };
@@ -309,7 +310,10 @@ test('australia: search uses the town list first, then Photon', async () => {
   assert.equal(data.results[0].detail, 'Victoria');
   assert.ok(data.results.some((r) => r.name === 'Ballard'), JSON.stringify(data.results.map((r) => r.name)));
   assert.ok(!data.results.some((r) => r.name === 'Ballarat Central'), 'Ballarat Central is the same place as Ballarat');
-  assert.ok(!data.results.some((r) => r.name === 'Ballari'), 'no places outside Australia');
+  // With no country menu, places anywhere can be found: from Norway, "Sydney" gives Sydney, Australia.
+  const syd = (await (await fetch(`${base}/api/search?q=Sydney&region=no&lang=en&lat=64.5&lon=13`)).json()).results;
+  assert.equal(syd[0].name, 'Sydney');
+  assert.match(syd[0].detail, /Australia/);
   const info = await (await fetch(`${base}/api/info?region=au`)).json();
   assert.equal(info.today, todayIn('au'));
 });

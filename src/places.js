@@ -22,7 +22,9 @@ const W = { home: 6, exact: 3, word: -2, near: 1 };
 // Estimated "size" for results without population (comparable to ln(1 + population)).
 const KARTVERKET_SIZE = { By: 9, Tettsted: 7.5, Kommune: 8, Tettbebyggelse: 6.5, Bygdelag: 5, Bydel: 6, Grend: 4.5, Tettstaddel: 5,
   Turisthytte: 4, Flyplass: 5, Ferjekai: 4, Hotell: 4, Campingplass: 3.5, Gard: 3, Fjellområde: 3 };
-const PHOTON_SIZE = { city: 9, town: 8, municipality: 8, village: 6.5, suburb: 6, borough: 6, quarter: 5, neighbourhood: 4.5, hamlet: 4.5, locality: 4.5, isolated_dwelling: 3 };
+const PHOTON_SIZE = { city: 9, town: 8, municipality: 8, village: 6.5, suburb: 6, borough: 6, quarter: 5, neighbourhood: 4.5, hamlet: 4.5, locality: 4.5, isolated_dwelling: 3,
+  // Tourist destinations – often the very reason for a road trip (Preikestolen, Trolltunga, Uluru).
+  viewpoint: 6.5, attraction: 6.5, national_park: 6.5, theme_park: 5.5, museum: 5, zoo: 5, camp_site: 4, hotel: 4 };
 const SETTLEMENT = new Set(['city', 'town', 'village', 'municipality', 'suburb', 'borough', 'hamlet', 'locality', 'By', 'Tettsted', 'Kommune', 'Tettbebyggelse', 'Bygdelag', 'Bydel', 'Grend', 'Tettstaddel']);
 
 // 3 = exact, 2 = start of the name, 1 = start of a later word, 0 = no match.
@@ -53,8 +55,6 @@ function localCandidates(f, home, near, lang) {
     const m = matchOf(FOLDED[i], f);
     if (!m) continue;
     const t = WORLD[i];
-    // Australia has no road to any other country: Australian places only for Australia, and only there.
-    if ((t.cc === 'AU') !== (home === 'AU')) continue;
     out.push({
       name: t.name, detail: detailOf([t.municipality !== t.name ? t.municipality : null], t.cc, home, lang), kind: t.type, lat: t.lat, lon: t.lon,
       score: Math.log1p(t.population) + (t.cc === home ? W.home : 0) + matchBonus(m) + nearBonus(near, t.lat, t.lon),
@@ -100,16 +100,10 @@ async function kartverketCandidates(query, f, near) {
 
 async function photonCandidates(query, f, home, near, lang, region) {
   const hasNumber = /\d/.test(query);
-  let where;
-  if (region === 'au') {
-    const b = REGIONS.au.bounds;
-    where = `&bbox=${b.lonMin},${b.latMin},${b.lonMax},${b.latMax}`; // Australia: only Australian places
-  } else {
-    // Elsewhere: steered towards what the map shows (or the country), but not limited, so trips can cross borders.
-    const c = COUNTRIES[home];
-    const at = near ?? (c ? { lat: (c.bounds[0][0] + c.bounds[1][0]) / 2, lon: (c.bounds[0][1] + c.bounds[1][1]) / 2 } : null);
-    where = at ? `&lat=${round(at.lat, 3)}&lon=${round(at.lon, 3)}&zoom=6` : '';
-  }
+  // Steered towards what the map shows (or the user's country), but not limited: any place in the world can be found.
+  const c = COUNTRIES[home];
+  const at = near ?? (c ? { lat: (c.bounds[0][0] + c.bounds[1][0]) / 2, lon: (c.bounds[0][1] + c.bounds[1][1]) / 2 } : null);
+  const where = at ? `&lat=${round(at.lat, 3)}&lon=${round(at.lon, 3)}&zoom=6` : '';
   const url = `https://photon.komoot.io/api/?q=${encodeURIComponent(query.trim())}&limit=12${where}${lang === 'en' ? '&lang=en' : ''}`;
   const data = await getJson(url, { service: 'photon', defaultTtl: 864e5 });
   const out = [];
@@ -117,13 +111,13 @@ async function photonCandidates(query, f, home, near, lang, region) {
     const pr = ft.properties ?? {};
     const [lon, lat] = ft.geometry?.coordinates ?? [];
     if (!Number.isFinite(lat) || !pr.countrycode) return;
-    if ((pr.countrycode === 'AU') !== (region === 'au')) return;
     const street = pr.street ? `${pr.street}${pr.housenumber ? ` ${pr.housenumber}` : ''}` : null;
     const name = pr.name ?? street;
     if (!name) return;
     const kind = pr.osm_value ?? pr.type ?? 'place';
     const isAddress = Boolean(pr.housenumber);
-    const size = isAddress ? (hasNumber ? 25 : 5) : PHOTON_SIZE[kind] ?? 4;
+    // Shops, restaurants, tunnels and other points of interest rarely start or end a road trip: low estimate.
+    const size = isAddress ? (hasNumber ? 25 : 5) : PHOTON_SIZE[kind] ?? 1.5;
     out.push({
       name, detail: detailOf([pr.name && street, pr.city !== pr.name ? pr.city : null, pr.state !== pr.name ? pr.state : null], pr.countrycode, home, lang),
       kind, lat: round(lat), lon: round(lon),
@@ -143,7 +137,13 @@ async function search(q, region = 'no', lang = 'en', near = null) {
   let remote = [];
   if (f.length >= 2) {
     try {
-      remote = region === 'no' ? await kartverketCandidates(query, f, near) : await photonCandidates(query, f, home, near, lang, region);
+      // Norway: Kartverket (Norwegian names and addresses) and, from three letters, Photon for places abroad.
+      const jobs = region === 'no'
+        ? [kartverketCandidates(query, f, near), ...(f.length >= 3 ? [photonCandidates(query, f, home, near, lang, region)] : [])]
+        : [photonCandidates(query, f, home, near, lang, region)];
+      const got = await Promise.allSettled(jobs);
+      remote = got.filter((g) => g.status === 'fulfilled').flatMap((g) => g.value);
+      if (!remote.length && got.every((g) => g.status === 'rejected')) throw got[0].reason;
     } catch (err) {
       if (!local.length) throw err;
     }

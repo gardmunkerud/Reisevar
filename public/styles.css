@@ -277,10 +277,4 @@ button, input, select { font: inherit; color: inherit; }
 .route-busy .spinner { width: 14px; height: 14px; border-width: 2px; }
 .route-hint { margin: 6px 0 0; font-size: 0.86rem; color: var(--muted); }
 
-/* Country menu (every country in the world; Australia and Norway first) */
-.region-pick { position: relative; display: inline-flex; align-items: center; background: var(--surface); border-radius: 999px; box-shadow: 0 0 0 1px var(--line); }
-.region-pick svg { position: absolute; left: 10px; width: 16px; height: 16px; fill: none; stroke: var(--muted); stroke-width: 1.6; pointer-events: none; }
-.region-pick select { appearance: none; -webkit-appearance: none; border: 0; background: transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 9l6 6 6-6' fill='none' stroke='%236b7785' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 9px center / 14px; border-radius: 999px; padding: 6px 30px 6px 32px; font: inherit; font-size: 0.84rem; font-weight: 600; color: var(--light-blue-text); max-width: 190px; cursor: pointer; }
-.region-pick select:focus-visible { outline: 2px solid var(--light-blue-text); outline-offset: 2px; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-@media (max-width: 420px) { .region-pick select { max-width: 140px; } }

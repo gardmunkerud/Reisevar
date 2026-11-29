@@ -1,6 +1,6 @@
 # Reisevær
 
-Reisevær helps tourists plan a road trip **anywhere in the world**. You choose the country in the menu at the top of the page: Australia and Norway come first, then every other country. Australia is the default and the map opens over Melbourne. You enter where you start, where you're going, the departure date and how many days the trip should take. The app suggests stops along the route where the weather is warmest and sunniest, and it warns about bad weather on the way.
+Reisevær helps tourists plan a road trip **anywhere in the world**. There is no country to choose: the app works out which country the user is in and opens the map there. You enter where you start, where you're going, the departure date and how many days the trip should take. The app suggests stops along the route where the weather is warmest and sunniest, and it warns about bad weather on the way.
 
 - **List and map.** The stops for each day are listed on the left and in the middle of the screen, with temperature and cloud cover. An interactive map is on the right. On a phone, the map sits between the form and the list.
 - **Norwegian and English.** You can switch language at the top of the page.
@@ -10,7 +10,7 @@ Reisevær helps tourists plan a road trip **anywhere in the world**. You choose 
 
 1. **Place search.** The search suggests the place the user most likely means, from the very first letter. For example, someone in Norway who types "O" gets Oslo, not Ottawa. Each candidate gets a score:
    - **Size:** ln(1 + population). Oslo scores about 13.5 and a town of 1,000 about 7.
-   - **The user's country:** +6 for places in the country chosen in the menu, which starts as the country the user is in.
+   - **The user's country:** +6 for places in the country the user is in.
    - **Nearness:** places far from the centre of the map score lower, about −1.6 at 400 km, −3 at 2,000 km and −4.4 at 8,000 km. The page sends only the map's centre, never the user's GPS position.
    - **Name match:** +3 for an exact match, 0 when the name starts with the query, and −2 when only a later word does (York in New York).
    - **Where candidates come from:** one letter is answered instantly from our world town list. From two letters, Kartverket (Norway: place names and addresses) or Photon (elsewhere) is asked too. Their results have no population, so their type gives an estimate (city ≈ 9, village ≈ 6.5, farm ≈ 3).
@@ -48,14 +48,12 @@ The server takes up to 10 via points (`vias` in POST /api/plan), all in the same
 
 ## Countries: Australia, Norway and the rest of the world
 
-You choose the country in the menu at the top of the page. Country names come from the browser, in Norwegian or English. The app remembers the country you chose last time.
-
-**Starting in the user's own country.** On a first visit the menu starts in the country the user is in, without asking for permission and without any outside lookup:
+**The user's country is found automatically.** There is no menu. The app asks for no permission and makes no outside lookup:
 - On Vercel, the server reads the visitor's country from the `x-vercel-ip-country` header that Vercel adds to every request.
 - Locally, or if that header is missing, the server uses the browser's time zone instead (for example Europe/Berlin gives Germany). It picks the country of the largest town in that time zone.
-- Until the country is known, the map shows the whole world. If no country can be found, the app starts in Australia.
+- Until the country is known, the map shows the whole world. If no country can be found, the app falls back to Australia.
 
-A country the user picks in the menu is saved and always wins. The detected country is not saved, so someone who travels starts in the country they are in.
+The user's country decides the map shown at the start, the search's home country (its places rank first) and "today". It does not limit the trip: places anywhere in the world can be searched for, and the rules for each trip follow from its places (see below). Nothing is saved, so someone who travels always starts in the country they are in.
 
 | | Australia | Norway | Every other country |
 |---|---|---|---|
@@ -67,7 +65,7 @@ A country the user picks in the menu is saved and always wins. The detected coun
 | Official warnings | Not included. The footer points to the Bureau of Meteorology | MET's warnings (MetAlerts) | Not included. The footer points to the country's weather service |
 | Keeping the route inside the country | Not needed | Yes (see above) | No: trips may cross borders |
 
-**Which rules a trip gets.** The server decides from the places, not from the menu. When the start, the destination and every via point are in Norway, the Norwegian rules apply; when they are all in Australia, the Australian rules apply. Every other trip uses the worldwide rules. This includes trips across a border, such as Oslo–Stockholm or Munich–Venice. A place's country is that of the nearest town in the world list, so Stockholm counts as Sweden even though it lies inside Norway's map box. Australia has no road to any other country, so a trip can't mix Australia with anywhere else. If you drag a Norwegian route into Sweden, it switches to the worldwide rules.
+**Which rules a trip gets.** The server decides from the places, not from the user's country. When the start, the destination and every via point are in Norway, the Norwegian rules apply; when they are all in Australia, the Australian rules apply. Every other trip uses the worldwide rules. This includes trips across a border, such as Oslo–Stockholm or Munich–Venice. A place's country is that of the nearest town in the world list, so Stockholm counts as Sweden even though it lies inside Norway's map box. Australia has no road to any other country, so a trip can't mix Australia with anywhere else. If you drag a Norwegian route into Sweden, it switches to the worldwide rules.
 
 **Updating the town lists.**
 - `npm.cmd run build:towns:au` downloads the Australian town list again from the Overpass API, one state at a time.

@@ -13,6 +13,8 @@ module.exports = {
   metContact: contact,
   userAgent: contact ? `Reisevaer/0.1 ${contact}` : 'Reisevaer/0.1',
   routingUrl: (env.ROUTING_URL || 'https://routing.openstreetmap.de/routed-car').replace(/\/$/, ''),
+  // Valhalla (also FOSSGIS): used to drive around roads that Statens vegvesen reports as closed.
+  valhallaUrl: (env.VALHALLA_URL || 'https://valhalla1.openstreetmap.de').replace(/\/$/, ''),
   limits: {
     requestsPerWindow: Number(env.RATE_LIMIT) || 60,
     windowMs: 10 * 60 * 1000,

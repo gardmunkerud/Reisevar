@@ -73,4 +73,29 @@ async function getJson(url, { defaultTtl = 10 * 60 * 1000, timeout = 15000, serv
   }
 }
 
-module.exports = { getJson, setFetchForTesting, UpstreamError, _cache: cache };
+// POST JSON (e.g. a routing request), cached by URL + body for `ttl` ms.
+async function postJson(url, body, { ttl = 6 * 3600e3, timeout = 25000, service = 'upstream' } = {}) {
+  const payload = JSON.stringify(body);
+  const key = `POST ${url} ${payload}`;
+  const hit = cache.get(key);
+  if (hit && hit.expires > Date.now()) return hit.body;
+  const host = new URL(url).host;
+  const release = await throttle(host);
+  try {
+    let res;
+    try {
+      res = await fetchImpl(url, { method: 'POST', headers: { 'User-Agent': config.appId, Accept: 'application/json', 'Content-Type': 'application/json' }, body: payload, signal: AbortSignal.timeout(timeout) });
+    } catch (err) {
+      throw new UpstreamError(`${service} unreachable (${err.name})`, 502, service);
+    }
+    if (!res.ok) throw new UpstreamError(`${service} answered ${res.status}`, res.status === 429 ? 429 : 502, service);
+    const json = await res.json();
+    if (cache.size >= MAX_ENTRIES) cache.delete(cache.keys().next().value);
+    cache.set(key, { body: json, expires: Date.now() + ttl });
+    return json;
+  } finally {
+    release();
+  }
+}
+
+module.exports = { getJson, postJson, setFetchForTesting, UpstreamError, _cache: cache };

@@ -31,6 +31,16 @@ Reisevær helps tourists plan a road trip **anywhere in the world**. There is no
 - Beyond about 2.5 days the forecast comes in 6-hour steps, and the app says so.
 - There must be at least 20 km of driving per day.
 
+**Closed roads in Norway (Statens vegvesen).** Every route that enters Norway is checked against Statens vegvesen's traffic messages ("vegmeldinger"). They come from the DATEX II service, published openly as GeoJSON through Vegvesen's WFS (layer `SituationSimple_v2`). No login is needed, and the data is under the NLOD licence, which requires Statens vegvesen to be named as the source. The messages are cached for 5 minutes.
+
+- **Closed:** the road is closed for cars all day. This covers winter closures (Trollstigen, Gamle Strynefjellsvegen), closures in bad weather (Valdresflye, Sognefjellet) and closures for roadworks or damage.
+  - If such a road lies on the route on the day you would drive it (08–20), the app asks [Valhalla](https://valhalla1.openstreetmap.de/) (FOSSGIS) for a route that keeps out of a 500 × 500 m square on the closed road.
+  - The detour can meet another closed road (Sognefjellet → Gamle Strynefjellsvegen), so the check repeats up to 4 times.
+  - The summary says which roads the route drives around. If no sensible detour exists, it says in red that the route uses a closed road.
+- **Partial:** the road is closed only at certain hours, has short stops, or uses convoy driving ("kolonne", "ledebil"). These appear as road notices on the day you drive there. Time windows in the text are read, so night work ("gyldig mellom 22:00 og 06:00") is left out of a daytime drive.
+- **Left out:** restrictions for some vehicles only (height, width, weight), slip roads next to a main road, and messages that only cross the route. A message counts only when most of it, or at least about 800 m, runs along the route.
+- **Google Maps is not used.** Its routing costs money per request, and its terms require showing the results on a Google map. Vegvesen's own data is the official source for Norwegian roads in any case.
+
 **Staying in Norway.** The fastest route sometimes goes through Sweden, for example Oslo–Tromsø. When a stretch of more than 150 km has no Norwegian town, the app routes via the nearest Norwegian city and checks again, up to 5 times.
 
 **Place names.** Towns are shown with their Norwegian name. Where the official main name is Sami, it is shown as well, for example "Drag (Ájluokta)".

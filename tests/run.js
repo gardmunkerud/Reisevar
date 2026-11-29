@@ -16,6 +16,25 @@ const test = (name, fn) => tests.push({ name, fn });
 const calls = [];
 const LINE = [[10.752, 59.913], [11.1, 60.2], [11.07, 60.79], [10.47, 61.115]]; // Oslo → Hamar → Lillehammer
 const ALP_LINE = [[11.575, 48.137], [11.4, 47.27], [11.43, 46.5], [11.9, 46.0], [12.327, 45.438]]; // Munich → Innsbruck → Bolzano → Venice
+// Geiranger → Molde: the fast route over Trollstigen (closed all winter) and the safe one via Eidsdal.
+const TROLL_LINE = [[7.21, 62.10], [7.4, 62.3], [7.66, 62.44], [7.675, 62.463], [7.68, 62.48], [7.6, 62.6], [7.16, 62.73]];
+const SAFE_LINE = [[7.21, 62.10], [7.0, 62.3], [6.95, 62.5], [7.16, 62.73]];
+const seg = (a, b, n = 12) => Array.from({ length: n + 1 }, (_, i) => [a[0] + (b[0] - a[0]) * (i / n), a[1] + (b[1] - a[1]) * (i / n)]);
+const feature = (props, coords) => ({ type: 'Feature', geometry: { type: 'LineString', coordinates: coords }, properties: { START_TIME: '2026-01-01T00:00:00+01:00', END_TIME: '2099-01-01T00:00:00+01:00', ...props } });
+const VEGVESEN = [
+  feature({ SITUATION_ID: 'troll', ROAD_NUMBER: 'F63', ROAD_OR_CARRIAGEWAY_OR_LANE_MANAGEMENT_TYPE: 'closedPermanentlyForTheWinter', LOCATION_DESCRIPTION: 'Fv. 63 Trollstigen i Rauma/Fjord, Møre og Romsdal', DESCRIPTION: 'Vinterstengt.' }, [...seg([7.66, 62.44], [7.675, 62.463], 8), ...seg([7.675, 62.463], [7.68, 62.48], 8).slice(1)]),
+  feature({ SITUATION_ID: 'night', ROAD_OR_CARRIAGEWAY_OR_LANE_MANAGEMENT_TYPE: 'roadClosed', LOCATION_DESCRIPTION: 'Fv. 63 Nattarbeid i Fjord, Møre og Romsdal', DESCRIPTION: 'Vegarbeid, vegen er stengt, gyldig mellom 22:00 og 06:00 hver dag.' }, seg([7.21, 62.10], [7.3, 62.19])),
+  feature({ SITUATION_ID: 'ramp', ROAD_OR_CARRIAGEWAY_OR_LANE_MANAGEMENT_TYPE: 'roadClosed', LOCATION_DESCRIPTION: 'Fv. 63 (påkjøringsveg) Rampe i Fjord, Møre og Romsdal', DESCRIPTION: 'Vegarbeid, vegen er stengt.' }, seg([7.0, 62.3], [6.95, 62.5])),
+  feature({ SITUATION_ID: 'wide', ROAD_OR_CARRIAGEWAY_OR_LANE_MANAGEMENT_TYPE: 'roadClosed', LOCATION_DESCRIPTION: 'Fv. 63 Smal veg i Fjord, Møre og Romsdal', DESCRIPTION: 'Veg stengt, gjelder for bredde større enn 3,3 m.' }, seg([6.95, 62.5], [7.16, 62.73])),
+  feature({ SITUATION_ID: 'convoy', ROAD_OR_CARRIAGEWAY_OR_LANE_MANAGEMENT_TYPE: null, SITUATION_TYPE: 'GeneralNetworkManagement', LOCATION_DESCRIPTION: 'Fv. 63 Eidsdal i Fjord, Møre og Romsdal', DESCRIPTION: 'Kolonnekjøring.|Vent på ledebil.' }, seg([7.21, 62.10], [7.0, 62.3])),
+];
+// Google's polyline encoding with 6 decimals, as Valhalla returns its shape.
+function encode6(line) {
+  let out = ''; let pLat = 0; let pLon = 0;
+  const enc = (v) => { let x = v < 0 ? ~(v << 1) : v << 1; let str = ''; while (x >= 0x20) { str += String.fromCharCode((0x20 | (x & 0x1f)) + 63); x >>= 5; } return str + String.fromCharCode(x + 63); };
+  for (const [lon, lat] of line) { const a = Math.round(lat * 1e6); const o = Math.round(lon * 1e6); out += enc(a - pLat) + enc(o - pLon); pLat = a; pLon = o; }
+  return out;
+}
 const AU_LINE = [[144.963, -37.814], [144.3, -37.65], [143.86, -37.56], [143.2, -37.4], [142.94, -37.28]]; // Melbourne → Ballarat → Ararat
 // Fake weather: Norway is sunny north of 60.6°N; Australia is sunny west of 143.9°E (Ballarat and beyond).
 function fakeForecast(lat, lon) {
@@ -37,7 +56,7 @@ function fakeForecast(lat, lon) {
 const json = (body, headers = {}) => new Response(JSON.stringify(body), { status: 200, headers: { 'Content-Type': 'application/json', Expires: new Date(Date.now() + 30 * 60e3).toUTCString(), ...headers } });
 
 http.setFetchForTesting(async (url, opts) => {
-  calls.push({ url, ua: opts?.headers?.['User-Agent'] });
+  calls.push({ url, ua: opts?.headers?.['User-Agent'], method: opts?.method ?? 'GET' });
   const u = new URL(url);
   if (u.host === 'api.met.no' && u.pathname.includes('locationforecast')) return json(fakeForecast(Number(u.searchParams.get('lat')), Number(u.searchParams.get('lon'))));
   if (u.host === 'api.met.no' && u.pathname.includes('metalerts')) {
@@ -46,6 +65,7 @@ http.setFetchForTesting(async (url, opts) => {
   }
   if (u.pathname.includes('/route/v1/driving/')) {
     const au = u.pathname.includes(',-');
+    if (u.pathname.includes('7.21000,62.10000')) return json({ code: 'Ok', routes: [{ distance: 145000, duration: 2.8 * 3600, geometry: { type: 'LineString', coordinates: TROLL_LINE } }] });
     if (u.pathname.includes('11.57500,48.13700')) return json({ code: 'Ok', routes: [{ distance: 420000, duration: 4.5 * 3600, geometry: { type: 'LineString', coordinates: ALP_LINE } }] });
     return json({ code: 'Ok', routes: [{ distance: au ? 205000 : 182000, duration: (au ? 2.2 : 2.4) * 3600, geometry: { type: 'LineString', coordinates: au ? AU_LINE : LINE } }] });
   }
@@ -62,6 +82,15 @@ http.setFetchForTesting(async (url, opts) => {
     { skrivemåte: 'Lillehammervatnet', navneobjekttype: 'Innsjø', representasjonspunkt: { nord: 61.1, øst: 10.4 } },
   ] });
   if (u.host === 'ws.geonorge.no') return json({ adresser: [] });
+  // Statens vegvesen: Trollstigen closed for the winter (lies on the fast route), a night closure, a ramp,
+  // a closure for wide vehicles only, and a convoy – all on the Geiranger–Molde test route.
+  if (u.host === 'ogckart-sn1.atlas.vegvesen.no') return json({ type: 'FeatureCollection', features: VEGVESEN });
+  // Valhalla: the route that avoids the blocked spots (via Eidsdal instead of Trollstigen).
+  if (u.host === 'valhalla1.openstreetmap.de') {
+    const body = JSON.parse(opts.body);
+    calls.at(-1).body = body;
+    return json({ trip: { summary: { length: 106, time: 2.5 * 3600 }, legs: [{ shape: encode6(SAFE_LINE) }] } });
+  }
   throw new Error(`unexpected request ${url}`);
 });
 
@@ -316,6 +345,57 @@ test('australia: search uses the town list first, then Photon', async () => {
   assert.match(syd[0].detail, /Australia/);
   const info = await (await fetch(`${base}/api/info?region=au`)).json();
   assert.equal(info.today, todayIn('au'));
+});
+
+test('roads: Statens vegvesen messages are sorted into closed, partial and ignored', () => {
+  const roads = require('../src/roads');
+  const c = (mgmt, desc, where = 'Fv. 1 Et sted i Kommune, Fylke') => roads.classify({ ROAD_OR_CARRIAGEWAY_OR_LANE_MANAGEMENT_TYPE: mgmt, DESCRIPTION: desc, LOCATION_DESCRIPTION: where });
+  assert.equal(c('closedPermanentlyForTheWinter', 'Vinterstengt.'), 'closed');
+  assert.equal(c('roadClosed', 'Uvær, vegen er stengt.'), 'closed');
+  assert.equal(c('roadClosed', 'Vegarbeid, vegen er stengt, gyldig mellom 22:00 og 06:00 hver dag.'), 'partial');
+  assert.equal(c('roadClosed', 'Vegarbeid, vegen er stengt.', 'E18 (påkjøringsveg) Lysaker i Bærum, Akershus'), null, 'ramps are left out');
+  assert.equal(c('roadClosed', 'Vegarbeid, vegen er stengt.', 'E39 Råtunnelen i Bergen, Vestland, i retning mot Rådal'), 'partial', 'one direction');
+  assert.equal(c('roadClosed', 'Veg stengt, gjelder for bredde større enn 3,3 m.'), null, 'wide vehicles only');
+  assert.equal(c(null, 'Kolonnekjøring over fjellet.'), 'partial');
+  assert.equal(c(null, 'Vegarbeid.'), null);
+  // Daytime (08–20) or not: night work does not affect a day's drive; dated windows only their day.
+  const m = (fullText) => ({ start: null, end: null, fullText });
+  assert.equal(roads.activeOn(m('gyldig mellom 22:00 og 06:00 hver dag'), '2026-12-01'), false);
+  assert.equal(roads.activeOn(m('gyldig mellom 07:30 og 17:00 mandag'), '2026-12-01'), true);
+  assert.equal(roads.activeOn(m('gyldig mellom 03.12.2026 07:00 og 03.12.2026 19:00'), '2026-12-03'), true);
+  assert.equal(roads.activeOn(m('gyldig mellom 03.12.2026 07:00 og 03.12.2026 19:00'), '2026-12-04'), false);
+  assert.equal(roads.activeOn({ start: Date.parse('2026-11-30T21:00:00+01:00'), end: Date.parse('2026-12-01T05:00:00+01:00'), fullText: '' }, '2026-12-01'), false, 'overnight only');
+});
+
+test('roads: the route drives around a road closed for the winter, and warns about the rest', async () => {
+  calls.length = 0;
+  const GEIR = { name: 'Geiranger', lat: 62.1, lon: 7.21 };
+  const MOLDE = { name: 'Molde', lat: 62.73, lon: 7.16 };
+  const res = await post({ from: GEIR, to: MOLDE, date: todayOslo(), days: 1 });
+  assert.equal(res.status, 200, await res.clone().text());
+  const p = await res.json();
+  assert.deepEqual(p.roads.avoided.map((a) => a.place), ['Fv. 63 Trollstigen']);
+  assert.equal(p.roads.blocked.length, 0);
+  assert.equal(p.route.km, 106, 'the safe route via Eidsdal');
+  // Valhalla was asked to keep out of a small square on Trollstigen.
+  const vh = calls.find((c) => c.url.includes('valhalla'));
+  assert.equal(vh.body.exclude_polygons.length, 1);
+  const [[x0, y0], , [x1, y1]] = vh.body.exclude_polygons[0];
+  assert.ok(x0 < 7.68 && x1 > 7.66 && y0 < 62.48 && y1 > 62.44, JSON.stringify(vh.body.exclude_polygons[0]));
+  // On the new route: the convoy is a warning; the ramp and the wide-vehicle closure are not.
+  const warn = p.days[0].warnings.filter((w) => w.kind === 'road');
+  assert.deepEqual(warn.map((w) => w.place), ['Fv. 63 Eidsdal']);
+  assert.equal(warn[0].closed, false);
+  // Statens vegvesen gets the app name, never the MET contact.
+  for (const c of calls.filter((x) => x.url.includes('vegvesen') || x.url.includes('valhalla'))) assert.ok(!String(c.ua).includes('test-contact'), c.url);
+});
+
+test('roads: routes outside Norway are not checked', async () => {
+  calls.length = 0;
+  const res = await post({ from: MEL, to: ARARAT, date: todayIn('au', MEL.lat, MEL.lon), days: 1 });
+  assert.equal(res.status, 200);
+  assert.equal(calls.filter((c) => c.url.includes('vegvesen')).length, 0);
+  assert.equal((await res.json()).roads.checked, false);
 });
 
 test('page: security headers, Leaflet and attribution', async () => {

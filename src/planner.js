@@ -1,7 +1,8 @@
 // Trip planner: splits the drive into days and suggests the stops with the best weather.
 // Days beyond MET's forecast (about 9 days ahead) get evenly spaced stops without weather.
 const config = require('./config');
-const { drivingRoute, simplify } = require('./route');
+const { drivingRoute, routeAvoiding, simplify } = require('./route');
+const roads = require('./roads');
 const { townsAlongRoute, largestGap, nearestCity } = require('./places');
 const { pointAt, cumulative, locateOnLine } = require('./geo');
 const weather = require('./weather');
@@ -31,6 +32,36 @@ async function norwegianRoute(from, to) {
     vias = ordered;
   }
   return { ...route, vias };
+}
+
+// Statens vegvesen: roads closed on the day they would be driven (winter closures, bad weather, roadworks) are
+// avoided by asking Valhalla for a route that does not use them – repeated, since the detour can meet another
+// closed road (Sognefjellet closed → the detour over Gamle Strynefjellsvegen, closed all winter).
+// Returns the route, the closures avoided, closures that could not be avoided, and every message on the route.
+async function avoidClosures(points, route, dates) {
+  const dateAt = (r, km) => dates[Math.min(dates.length - 1, Math.floor(km / (r.km / dates.length)))];
+  const blockingOn = (r, found) => found.filter((m) => m.kind === 'closed' && roads.activeOn(m, dateAt(r, m.alongKm)));
+  let current = route;
+  let found;
+  try { found = await roads.onRoute(current.line); } catch { return { route, avoided: [], blocked: [], messages: [], unavailable: true }; }
+  const avoided = [];
+  const spots = [];
+  for (let i = 0; i < 4; i++) {
+    const blocking = blockingOn(current, found);
+    if (!blocking.length) break;
+    for (const m of blocking) {
+      spots.push(m.at);
+      if (!avoided.some((a) => a.place === m.place)) avoided.push(m);
+    }
+    let next;
+    try { next = await routeAvoiding(points, spots.slice(-12)); } catch { break; }
+    // A detour more than three times as long is not a sensible suggestion; keep the route and warn instead.
+    if (next.km > route.km * 3 + 100) break;
+    current = { ...next, vias: route.vias ?? [] };
+    found = await roads.onRoute(current.line).catch(() => []);
+  }
+  const blocked = blockingOn(current, found);
+  return { route: current, avoided: avoided.filter((a) => !blocked.some((b) => b.place === a.place)), blocked, messages: found };
 }
 
 class PlanError extends Error {
@@ -117,8 +148,11 @@ async function plan(input) {
 
   // With via points from the user, the route goes exactly through them (the user has chosen the roads);
   // otherwise Norway keeps the fastest route inside Norway.
-  const route = vias.length ? { ...(await drivingRoute(from, ...vias, to)), vias: [] }
+  let route = vias.length ? { ...(await drivingRoute(from, ...vias, to)), vias: [] }
     : region.keepInside ? await norwegianRoute(from, to) : { ...(await drivingRoute(from, to)), vias: [] };
+  // Closed roads in Norway (Statens vegvesen) – routes that never enter Norway are not checked.
+  const roadInfo = await avoidClosures([from, ...(vias.length ? vias : route.vias ?? []), to], route, dates);
+  route = roadInfo.route;
   if (route.km < 5) throw new PlanError('too_short');
   if (route.km / days < MIN_KM_PER_DAY) throw new PlanError('too_many_days');
   const segKm = route.km / days;
@@ -197,6 +231,13 @@ async function plan(input) {
     // Bad weather anywhere on the day's stretch (not only at the suggested stops).
     const stretch = onStretch(start - 10, endKm + 10).filter((s) => s.score !== null);
     const warnings = [];
+    // Statens vegvesen: closures we could not avoid, convoys, roadworks and closures at certain hours today.
+    const dayEndKm = d === days - 1 ? route.km : endKm;
+    for (const m of roadInfo.messages) {
+      if (m.alongKm < (d === 0 ? -1 : start) || m.alongKm > dayEndKm || !roads.activeOn(m, dates[d])) continue;
+      if (warnings.some((w) => w.kind === 'road' && w.place === m.place)) continue;
+      warnings.push({ kind: 'road', closed: m.kind === 'closed', place: m.place, text: m.text });
+    }
     for (const s of stretch) {
       for (const a of s.alerts) if (!warnings.some((w) => w.kind === 'alert' && w.id === a.id && a.id)) warnings.push({ kind: 'alert', id: a.id, level: a.level, title: a.title, place: s.name });
       for (const f of s.flags) if (!warnings.some((w) => w.kind === f)) warnings.push({ kind: f, place: s.name });
@@ -207,7 +248,7 @@ async function plan(input) {
     plannedDays.push({
       index: d, date: dates[d], noForecast: !forecast, noOvernight: d < days - 1 && !overnight,
       km: Math.round(toKm - fromKm), hours: Math.round(((toKm - fromKm) / route.km) * route.hours * 10) / 10,
-      endKm: toKm, stops, warnings: warnings.slice(0, 6),
+      endKm: toKm, stops, warnings: [...warnings.filter((w) => w.kind === 'road' && w.closed), ...warnings.filter((w) => !(w.kind === 'road' && w.closed))].slice(0, 8),
     });
   }
 
@@ -219,6 +260,13 @@ async function plan(input) {
   return {
     region: region.id,
     vias,
+    // Statens vegvesen: closed roads the route drives around, and closed roads it could not avoid.
+    roads: {
+      checked: roads.touchesNorway(route.line) && !roadInfo.unavailable,
+      unavailable: Boolean(roadInfo.unavailable && roads.touchesNorway(route.line)),
+      avoided: roadInfo.avoided.map((m) => ({ place: m.place, text: m.text })),
+      blocked: roadInfo.blocked.map((m) => ({ place: m.place, text: m.text })),
+    },
     from: startStop, to: endStop,
     route: { km: Math.round(route.km), hours: Math.round(route.hours * 10) / 10, line: simplify(route.line) },
     days: plannedDays.map(({ endKm, ...d }) => d),

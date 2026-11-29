@@ -11,9 +11,9 @@
       map: 'Kart over ruten', ad: 'Annonse',
       adPreviewTitle: 'Annonseplass (forhåndsvisning)', adPreviewText: 'Her vises en liten Google-annonse når AdSense-kontoen er godkjent.',
       notConfigured: 'Værvarselet er ikke slått på ennå: legg inn kontaktinformasjon i MET_CONTACT i .env-filen og start appen på nytt.',
-      credits: 'Værvarsel fra <a href="https://www.met.no/" target="_blank" rel="noopener">Meteorologisk institutt</a> – de samme dataene som <a href="https://www.yr.no/" target="_blank" rel="noopener">Yr</a> bruker (<a href="https://creativecommons.org/licenses/by/4.0/deed.no" target="_blank" rel="noopener">CC BY 4.0</a>). Stedsnavn og adresser © <a href="https://www.kartverket.no/" target="_blank" rel="noopener">Kartverket</a>. Kart fra <a href="https://openfreemap.org/" target="_blank" rel="noopener">OpenFreeMap</a> © <a href="https://www.openmaptiles.org/" target="_blank" rel="noopener">OpenMapTiles</a>. Ruteberegning © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>-bidragsytere, <a href="https://routing.openstreetmap.de/" target="_blank" rel="noopener">FOSSGIS</a>. Reisevær er ikke tilknyttet Yr eller Meteorologisk institutt.',
+      credits: 'Værvarsel fra <a href="https://www.met.no/" target="_blank" rel="noopener">Meteorologisk institutt</a> – de samme dataene som <a href="https://www.yr.no/" target="_blank" rel="noopener">Yr</a> bruker (<a href="https://creativecommons.org/licenses/by/4.0/deed.no" target="_blank" rel="noopener">CC BY 4.0</a>). Stedsnavn og adresser © <a href="https://www.kartverket.no/" target="_blank" rel="noopener">Kartverket</a>. Kart fra <a href="https://openfreemap.org/" target="_blank" rel="noopener">OpenFreeMap</a> © <a href="https://www.openmaptiles.org/" target="_blank" rel="noopener">OpenMapTiles</a>. Ruteberegning © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>-bidragsytere, <a href="https://routing.openstreetmap.de/" target="_blank" rel="noopener">FOSSGIS</a>. Stengte veger og vegarbeid: <a href="https://www.vegvesen.no/trafikk" target="_blank" rel="noopener">Statens vegvesen</a> (NLOD). Reisevær er ikke tilknyttet Yr eller Meteorologisk institutt.',
       regionAu: 'Australia', regionNo: 'Norge',
-      creditsWorld: 'Værvarsel fra <a href="https://www.met.no/" target="_blank" rel="noopener">Meteorologisk institutt</a> – de samme dataene som <a href="https://www.yr.no/" target="_blank" rel="noopener">Yr</a> bruker (<a href="https://creativecommons.org/licenses/by/4.0/deed.no" target="_blank" rel="noopener">CC BY 4.0</a>). Steder fra <a href="https://www.geonames.org/" target="_blank" rel="noopener">GeoNames</a> (CC BY 4.0). Kart og ruteberegning © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>-bidragsytere (ODbL), stedssøk via <a href="https://photon.komoot.io/" target="_blank" rel="noopener">Photon</a>, ruter via <a href="https://routing.openstreetmap.de/" target="_blank" rel="noopener">FOSSGIS</a>. Kart fra <a href="https://openfreemap.org/" target="_blank" rel="noopener">OpenFreeMap</a> © <a href="https://www.openmaptiles.org/" target="_blank" rel="noopener">OpenMapTiles</a>. Offisielle farevarsler finner du hos landets meteorologiske institutt. Reisevær er ikke tilknyttet Yr eller Meteorologisk institutt.',
+      creditsWorld: 'Værvarsel fra <a href="https://www.met.no/" target="_blank" rel="noopener">Meteorologisk institutt</a> – de samme dataene som <a href="https://www.yr.no/" target="_blank" rel="noopener">Yr</a> bruker (<a href="https://creativecommons.org/licenses/by/4.0/deed.no" target="_blank" rel="noopener">CC BY 4.0</a>). Steder fra <a href="https://www.geonames.org/" target="_blank" rel="noopener">GeoNames</a> (CC BY 4.0). Kart og ruteberegning © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>-bidragsytere (ODbL), stedssøk via <a href="https://photon.komoot.io/" target="_blank" rel="noopener">Photon</a>, ruter via <a href="https://routing.openstreetmap.de/" target="_blank" rel="noopener">FOSSGIS</a>. Kart fra <a href="https://openfreemap.org/" target="_blank" rel="noopener">OpenFreeMap</a> © <a href="https://www.openmaptiles.org/" target="_blank" rel="noopener">OpenMapTiles</a>. Stengte veger i Norge: <a href="https://www.vegvesen.no/trafikk" target="_blank" rel="noopener">Statens vegvesen</a> (NLOD). Offisielle farevarsler finner du hos landets meteorologiske institutt. Reisevær er ikke tilknyttet Yr eller Meteorologisk institutt.',
       ghostTip: 'Dra for å kjøre en annen vei', viaTip: 'Dra for å flytte · klikk for å fjerne', updatingRoute: 'Oppdaterer ruten …', resetRoute: 'Tilbakestill rute',
       dragHint: 'Tips: dra den blå ruten på kartet for å kjøre via andre byer eller veier.', viaCount: (n) => (n === 1 ? 'via 1 punkt du har valgt' : `via ${n} punkter du har valgt`),
       creditsAu: 'Værvarsel fra <a href="https://www.met.no/" target="_blank" rel="noopener">Meteorologisk institutt</a> – de samme dataene som <a href="https://www.yr.no/" target="_blank" rel="noopener">Yr</a> bruker (<a href="https://creativecommons.org/licenses/by/4.0/deed.no" target="_blank" rel="noopener">CC BY 4.0</a>). Kart, steder og ruteberegning © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>-bidragsytere (ODbL), stedssøk via <a href="https://photon.komoot.io/" target="_blank" rel="noopener">Photon</a>, ruter via <a href="https://routing.openstreetmap.de/" target="_blank" rel="noopener">FOSSGIS</a>. Kart fra <a href="https://openfreemap.org/" target="_blank" rel="noopener">OpenFreeMap</a> © <a href="https://www.openmaptiles.org/" target="_blank" rel="noopener">OpenMapTiles</a>. Offisielle farevarsler for Australia finner du hos <a href="https://www.bom.gov.au/" target="_blank" rel="noopener">Bureau of Meteorology</a>. Reisevær er ikke tilknyttet Yr eller Meteorologisk institutt.',
@@ -35,7 +35,12 @@
       cloud: 'Skydekke', precip: 'Nedbør', noForecast: 'Varsel kommer senere',
       dayNoForecast: (d) => `Værvarselet rekker foreløpig til ${d}. Stoppene denne dagen er fordelt jevnt langs ruten – kom tilbake nærmere avreise for å se været.`,
       coarse: 'Langt frem i tid er varselet mindre detaljert (6-timers steg) og mer usikkert.',
-      warnTitle: 'Følg med på været',
+      warnTitle: 'Følg med på været og veien',
+      roadClosed: 'Stengt veg', roadInfo: 'Vegmelding',
+      roadsAvoided: (list) => `Ruten kjører utenom stengt veg: ${list}.`,
+      roadsBlocked: (list) => `Ruten går over veg som er meldt stengt: ${list}. Sjekk vegvesen.no før du kjører.`,
+      roadsChecked: 'Stengte veger og vegarbeid er sjekket hos Statens vegvesen.',
+      roadsUnavailable: 'Vegmeldinger fra Statens vegvesen er ikke tilgjengelige akkurat nå – sjekk vegvesen.no/trafikk før du kjører.',
       warn: { heavy_rain: (p) => `Mye nedbør ved ${p}`, strong_wind: (p) => `Sterk vind ved ${p}`, snow_ice: (p) => `Mulig snø eller glatt føre ved ${p}`, thunder: (p) => `Torden ved ${p}` },
       alertLevel: { yellow: 'Gult farevarsel', orange: 'Oransje farevarsel', red: 'Rødt farevarsel' },
       noStops: 'Kort etappe – ingen ekstra stopp foreslått.',
@@ -50,9 +55,9 @@
       map: 'Map of the route', ad: 'Advertisement',
       adPreviewTitle: 'Ad space (preview)', adPreviewText: 'A small Google ad appears here once the AdSense account is approved.',
       notConfigured: 'The weather forecast is not switched on yet: add contact information to MET_CONTACT in the .env file and restart the app.',
-      credits: 'Weather forecast from the <a href="https://www.met.no/en" target="_blank" rel="noopener">Norwegian Meteorological Institute</a> – the same data that <a href="https://www.yr.no/en" target="_blank" rel="noopener">Yr</a> uses (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>). Place names and addresses © <a href="https://www.kartverket.no/en" target="_blank" rel="noopener">Kartverket</a>. Map by <a href="https://openfreemap.org/" target="_blank" rel="noopener">OpenFreeMap</a> © <a href="https://www.openmaptiles.org/" target="_blank" rel="noopener">OpenMapTiles</a>. Routing © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors, <a href="https://routing.openstreetmap.de/" target="_blank" rel="noopener">FOSSGIS</a>. Reisevær is not affiliated with Yr or the Norwegian Meteorological Institute.',
+      credits: 'Weather forecast from the <a href="https://www.met.no/en" target="_blank" rel="noopener">Norwegian Meteorological Institute</a> – the same data that <a href="https://www.yr.no/en" target="_blank" rel="noopener">Yr</a> uses (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>). Place names and addresses © <a href="https://www.kartverket.no/en" target="_blank" rel="noopener">Kartverket</a>. Map by <a href="https://openfreemap.org/" target="_blank" rel="noopener">OpenFreeMap</a> © <a href="https://www.openmaptiles.org/" target="_blank" rel="noopener">OpenMapTiles</a>. Routing © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors, <a href="https://routing.openstreetmap.de/" target="_blank" rel="noopener">FOSSGIS</a>. Road closures and roadworks: <a href="https://www.vegvesen.no/trafikk" target="_blank" rel="noopener">Statens vegvesen</a> (NLOD). Reisevær is not affiliated with Yr or the Norwegian Meteorological Institute.',
       regionAu: 'Australia', regionNo: 'Norway',
-      creditsWorld: 'Weather forecast from the <a href="https://www.met.no/en" target="_blank" rel="noopener">Norwegian Meteorological Institute</a> – the same data that <a href="https://www.yr.no/en" target="_blank" rel="noopener">Yr</a> uses (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>). Places from <a href="https://www.geonames.org/" target="_blank" rel="noopener">GeoNames</a> (CC BY 4.0). Map and routing © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors (ODbL), place search by <a href="https://photon.komoot.io/" target="_blank" rel="noopener">Photon</a>, routes by <a href="https://routing.openstreetmap.de/" target="_blank" rel="noopener">FOSSGIS</a>. Map by <a href="https://openfreemap.org/" target="_blank" rel="noopener">OpenFreeMap</a> © <a href="https://www.openmaptiles.org/" target="_blank" rel="noopener">OpenMapTiles</a>. For official weather warnings, see the country’s national weather service. Reisevær is not affiliated with Yr or the Norwegian Meteorological Institute.',
+      creditsWorld: 'Weather forecast from the <a href="https://www.met.no/en" target="_blank" rel="noopener">Norwegian Meteorological Institute</a> – the same data that <a href="https://www.yr.no/en" target="_blank" rel="noopener">Yr</a> uses (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>). Places from <a href="https://www.geonames.org/" target="_blank" rel="noopener">GeoNames</a> (CC BY 4.0). Map and routing © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors (ODbL), place search by <a href="https://photon.komoot.io/" target="_blank" rel="noopener">Photon</a>, routes by <a href="https://routing.openstreetmap.de/" target="_blank" rel="noopener">FOSSGIS</a>. Map by <a href="https://openfreemap.org/" target="_blank" rel="noopener">OpenFreeMap</a> © <a href="https://www.openmaptiles.org/" target="_blank" rel="noopener">OpenMapTiles</a>. Road closures in Norway: <a href="https://www.vegvesen.no/trafikk" target="_blank" rel="noopener">Statens vegvesen</a> (NLOD). For official weather warnings, see the country’s national weather service. Reisevær is not affiliated with Yr or the Norwegian Meteorological Institute.',
       ghostTip: 'Drag to take another road', viaTip: 'Drag to move · click to remove', updatingRoute: 'Updating the route …', resetRoute: 'Reset route',
       dragHint: 'Tip: drag the blue route on the map to go via other towns or roads.', viaCount: (n) => (n === 1 ? 'via 1 point you chose' : `via ${n} points you chose`),
       creditsAu: 'Weather forecast from the <a href="https://www.met.no/en" target="_blank" rel="noopener">Norwegian Meteorological Institute</a> – the same data that <a href="https://www.yr.no/en" target="_blank" rel="noopener">Yr</a> uses (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>). Map, places and routing © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors (ODbL), place search by <a href="https://photon.komoot.io/" target="_blank" rel="noopener">Photon</a>, routes by <a href="https://routing.openstreetmap.de/" target="_blank" rel="noopener">FOSSGIS</a>. Map by <a href="https://openfreemap.org/" target="_blank" rel="noopener">OpenFreeMap</a> © <a href="https://www.openmaptiles.org/" target="_blank" rel="noopener">OpenMapTiles</a>. For official Australian weather warnings, see the <a href="https://www.bom.gov.au/" target="_blank" rel="noopener">Bureau of Meteorology</a>. Reisevær is not affiliated with Yr or the Norwegian Meteorological Institute.',
@@ -74,7 +79,12 @@
       cloud: 'Cloud cover', precip: 'Precipitation', noForecast: 'Forecast comes later',
       dayNoForecast: (d) => `The forecast currently reaches ${d}. Stops on this day are spread evenly along the route – come back closer to departure to see the weather.`,
       coarse: 'Further ahead the forecast is less detailed (6-hour steps) and less certain.',
-      warnTitle: 'Keep an eye on the weather',
+      warnTitle: 'Keep an eye on the weather and the road',
+      roadClosed: 'Road closed', roadInfo: 'Road notice',
+      roadsAvoided: (list) => `The route avoids closed roads: ${list}.`,
+      roadsBlocked: (list) => `The route uses a road reported closed: ${list}. Check vegvesen.no before you drive.`,
+      roadsChecked: 'Closed roads and roadworks are checked with the Norwegian Public Roads Administration (Statens vegvesen).',
+      roadsUnavailable: 'Road messages from Statens vegvesen are not available right now – check vegvesen.no/trafikk before you drive.',
       warn: { heavy_rain: (p) => `Heavy rain near ${p}`, strong_wind: (p) => `Strong wind near ${p}`, snow_ice: (p) => `Possible snow or icy roads near ${p}`, thunder: (p) => `Thunder near ${p}` },
       alertLevel: { yellow: 'Yellow warning', orange: 'Orange warning', red: 'Red warning' },
       noStops: 'Short stretch – no extra stops suggested.',
@@ -521,13 +531,26 @@
 
   function renderPlan(p) {
     const stops = allStops(p);
+    // Statens vegvesen: closed roads the route avoids or (if it could not) uses, for Norwegian routes.
+    function roadNotes(plan) {
+      const r = plan.roads;
+      if (!r) return '';
+      const names = (list) => list.map((m) => `${m.place} (${m.text.replace(/\.$/, '')})`).join('; ');
+      if (r.blocked?.length) return `<p class="road-note road-blocked">${esc(t('roadsBlocked')(names(r.blocked)))}</p>`;
+      if (r.avoided?.length) return `<p class="road-note road-avoided">${esc(t('roadsAvoided')(names(r.avoided)))}</p>`;
+      if (r.unavailable) return `<p class="road-note road-blocked">${esc(t('roadsUnavailable'))}</p>`;
+      if (r.checked) return `<p class="road-note">${esc(t('roadsChecked'))}</p>`;
+      return '';
+    }
     let n = 0;
     const isBest = (s) => p.bestStop && s.name === p.bestStop.name && s.day === p.bestStop.day;
     const days = p.days.map((d) => {
       const list = [...(d.index === 0 ? [p.from] : []), ...d.stops, ...(d.index === p.days.length - 1 ? [p.to] : [])];
       const warnings = d.warnings.map((w) => (w.kind === 'alert'
         ? `<li class="w-alert w-${esc(w.level)}">${esc(t('alertLevel')[w.level] ?? '')}: ${esc(w.title)}</li>`
-        : `<li>${esc(t('warn')[w.kind](w.place))}</li>`)).join('');
+        : w.kind === 'road'
+          ? `<li class="w-road${w.closed ? ' w-closed' : ''}"><b>${esc(w.closed ? t('roadClosed') : t('roadInfo'))}: ${esc(w.place)}</b> – ${esc(w.text)}</li>`
+          : `<li>${esc(t('warn')[w.kind](w.place))}</li>`)).join('');
       return `<section class="day">
         <header class="day-head">
           <div><h2>${esc(t('dayTitle')(d.index + 1))}</h2><span class="day-date">${esc(fmtDate(d.date))}</span></div>
@@ -545,6 +568,7 @@
         <div class="sum-route"><span>${esc(p.from.name)}</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg><span>${esc(p.to.name)}</span></div>
         <div class="sum-meta">${p.route.km} ${esc(t('kmShort'))} · ${esc(t('hoursFmt')(p.route.hours))} ${esc(t('drive'))} · ${esc(t('dayN')(p.days.length))}${p.vias?.length ? ` · ${esc(t('viaCount')(p.vias.length))}` : ''}</div>
         <p class="route-hint">${esc(t('dragHint'))}</p>
+        ${roadNotes(p)}
         ${p.bestStop ? `<div class="sum-best">${icon('clearsky_day')}<span>${esc(t('bestLine')(p.bestStop.name, p.bestStop.day))}</span></div>` : ''}
       </div>
       ${days}

@@ -295,3 +295,10 @@ button, input, select { font: inherit; color: inherit; }
 .pin-wrap:hover .pin { transform: translateY(-2px) scale(1.04); }
 .town-dot { filter: drop-shadow(0 1px 2px rgba(23, 37, 52, 0.25)); }
 .leaflet-container .maplibregl-canvas { outline: none; }
+
+/* Road notices from Statens vegvesen */
+.road-note { margin: 10px 0 0; padding: 9px 12px; border-radius: 12px; background: #eef4fb; color: #24486b; font-size: 0.88rem; line-height: 1.4; }
+.road-note.road-avoided { background: #e9f5ee; color: #1f5a3a; }
+.road-note.road-blocked { background: #fdecea; color: #8a1f17; font-weight: 600; }
+.warnings li.w-road b { font-weight: 650; }
+.warnings li.w-closed { color: #8a1f17; }

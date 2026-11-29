@@ -57,7 +57,7 @@ The user's country decides the map shown at the start, the search's home country
 
 | | Australia | Norway | Every other country |
 |---|---|---|---|
-| Map | OpenStreetMap tiles, starting over Melbourne | Kartverket's topographic map | OpenStreetMap tiles, zoomed to the country |
+| Map | The vector map (see "The map"), starting over Melbourne | The vector map, all of Norway | The vector map, zoomed to the country |
 | Place search | Our town list first, then [Photon](https://photon.komoot.io/) (OpenStreetMap-based search) limited to Australia | Kartverket's place names and addresses | The country's towns from our world list, then Photon steered towards the country; places in the chosen country come first, but places across the border can be chosen too |
 | Towns along the route | [data/towns-au.json](data/towns-au.json): 3,043 cities, towns and villages from OpenStreetMap (ODbL), with state | data/towns.json from Kartverket | [data/towns-world.json](data/towns-world.json): 161,816 places with at least 1,000 inhabitants in 245 countries, from [GeoNames](https://www.geonames.org/) (CC BY 4.0), with region, population and time zone |
 | Overnight stops and stops on the way | Towns and cities first; a village only when a stretch has nothing larger | Cities and towns | As Australia: city ≥ 50,000 inhabitants or capital, town ≥ 3,000, otherwise village |
@@ -71,7 +71,19 @@ The user's country decides the map shown at the start, the search's home country
 - `npm.cmd run build:towns:au` downloads the Australian town list again from the Overpass API, one state at a time.
 - `npm.cmd run build:towns:world` downloads the world list again from GeoNames (cities1000). This takes a few seconds. City districts and abandoned places are left out. The file is 8.4 MB and loads in about 0.2 s.
 
-Photon's public server, OpenStreetMap's tile server and FOSSGIS's routing server are free for light use. If the app gets real traffic, use a paid or self-hosted service for each of them.
+## The map
+
+The base map is a vector map from [OpenFreeMap](https://openfreemap.org/). It is free, needs no API key, has no usage limits and allows commercial use. Its data comes from OpenMapTiles and OpenStreetMap.
+
+- **Drawing:** [MapLibre GL](https://maplibre.org/) draws the map inside Leaflet, using the @maplibre/maplibre-gl-leaflet binding. Leaflet still handles the route, the stops and dragging.
+- **Our own colours:** [public/map-style.js](public/map-style.js) recolours OpenFreeMap's "Positron" style with warm sand land, soft blue water, sage forests, white roads with a quiet casing, and muted labels.
+- **Labels:** map labels follow the page language, for example Sverige / Sweden. Street names stay as they are written locally.
+- **Route and controls:** the route is a deep blue line with a white casing and a soft glow. The zoom buttons float in the bottom-right corner.
+- **Loading:** MapLibre 6 is an ES module. [public/map-boot.mjs](public/map-boot.mjs) loads it and the Leaflet binding, then tells app.js that it is ready.
+- **Security policy:** MapLibre's worker is served from our own server, so the strict Content-Security-Policy stays strict. It only adds `connect-src https://tiles.openfreemap.org` and `worker-src 'self'`.
+- **Fallback:** browsers without WebGL, or a map library that hasn't loaded within 8 seconds, get OpenStreetMap's image tiles instead.
+
+Photon's public server, OpenStreetMap's tile server (now only the fallback) and FOSSGIS's routing server are free for light use. If the app gets real traffic, use a paid or self-hosted service for each of them.
 
 **User-Agent:** only MET receives the contact information from `MET_CONTACT`. All other services get the app name only.
 
@@ -134,6 +146,6 @@ src/geo.js        distances, position along the route, point in polygon
 data/towns.json   cities and towns in Norway (Kartverket)
 data/towns-au.json        cities, towns and villages in Australia (OpenStreetMap)
 data/towns-world.json     places in every country with at least 1,000 inhabitants (GeoNames)
-public/           the page: index.html, app.js, styles.css (Leaflet for the map)
+public/           the page: app.js, styles.css, map-style.js (map colours), map-boot.mjs (loads MapLibre); vendor/ is copied from node_modules
 tests/run.js      tests with fake services
 ```

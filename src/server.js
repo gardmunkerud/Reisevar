@@ -12,14 +12,16 @@ function createApp() {
   app.disable('x-powered-by');
   if (config.isProd) app.set('trust proxy', 1);
 
-  const STRICT_CSP = "default-src 'self'; img-src 'self' data: https://cache.kartverket.no https://tile.openstreetmap.org; frame-ancestors 'none'; base-uri 'none'; form-action 'self'";
+  // The map: vector tiles, fonts and icons from OpenFreeMap (fetched by MapLibre's worker, which we serve ourselves);
+  // OpenStreetMap's image tiles are the fallback for browsers without WebGL.
+  const STRICT_CSP = "default-src 'self'; img-src 'self' data: blob: https://tile.openstreetmap.org https://tiles.openfreemap.org; connect-src 'self' https://tiles.openfreemap.org; worker-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'";
   // With live Google ads: Google's recommended "strict CSP" – our scripts carry a per-request nonce,
   // and scripts they load (the AdSense tag and what it loads) are trusted through 'strict-dynamic'.
   // 'unsafe-inline' and https: are only fallbacks for old browsers and are ignored by modern ones.
   const adsCsp = (nonce) => [
     `script-src 'nonce-${nonce}' 'strict-dynamic' 'unsafe-inline' https:`,
     "object-src 'none'", "base-uri 'none'", "frame-ancestors 'none'", "form-action 'self'",
-    "img-src 'self' data: https:", "frame-src https:", "connect-src 'self' https:", "style-src 'self' 'unsafe-inline'",
+    "img-src 'self' data: blob: https:", "frame-src https:", "connect-src 'self' https:", "worker-src 'self'", "style-src 'self' 'unsafe-inline'",
   ].join('; ');
 
   app.use((req, res, next) => {

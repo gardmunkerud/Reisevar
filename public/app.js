@@ -11,12 +11,12 @@
       map: 'Kart over ruten', ad: 'Annonse',
       adPreviewTitle: 'Annonseplass (forhåndsvisning)', adPreviewText: 'Her vises en liten Google-annonse når AdSense-kontoen er godkjent.',
       notConfigured: 'Værvarselet er ikke slått på ennå: legg inn kontaktinformasjon i MET_CONTACT i .env-filen og start appen på nytt.',
-      credits: 'Værvarsel fra <a href="https://www.met.no/" target="_blank" rel="noopener">Meteorologisk institutt</a> – de samme dataene som <a href="https://www.yr.no/" target="_blank" rel="noopener">Yr</a> bruker (<a href="https://creativecommons.org/licenses/by/4.0/deed.no" target="_blank" rel="noopener">CC BY 4.0</a>). Kart og stedsnavn © <a href="https://www.kartverket.no/" target="_blank" rel="noopener">Kartverket</a>. Ruteberegning © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>-bidragsytere, <a href="https://routing.openstreetmap.de/" target="_blank" rel="noopener">FOSSGIS</a>. Reisevær er ikke tilknyttet Yr eller Meteorologisk institutt.',
+      credits: 'Værvarsel fra <a href="https://www.met.no/" target="_blank" rel="noopener">Meteorologisk institutt</a> – de samme dataene som <a href="https://www.yr.no/" target="_blank" rel="noopener">Yr</a> bruker (<a href="https://creativecommons.org/licenses/by/4.0/deed.no" target="_blank" rel="noopener">CC BY 4.0</a>). Stedsnavn og adresser © <a href="https://www.kartverket.no/" target="_blank" rel="noopener">Kartverket</a>. Kart fra <a href="https://openfreemap.org/" target="_blank" rel="noopener">OpenFreeMap</a> © <a href="https://www.openmaptiles.org/" target="_blank" rel="noopener">OpenMapTiles</a>. Ruteberegning © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>-bidragsytere, <a href="https://routing.openstreetmap.de/" target="_blank" rel="noopener">FOSSGIS</a>. Reisevær er ikke tilknyttet Yr eller Meteorologisk institutt.',
       regionAu: 'Australia', regionNo: 'Norge',
-      creditsWorld: 'Værvarsel fra <a href="https://www.met.no/" target="_blank" rel="noopener">Meteorologisk institutt</a> – de samme dataene som <a href="https://www.yr.no/" target="_blank" rel="noopener">Yr</a> bruker (<a href="https://creativecommons.org/licenses/by/4.0/deed.no" target="_blank" rel="noopener">CC BY 4.0</a>). Steder fra <a href="https://www.geonames.org/" target="_blank" rel="noopener">GeoNames</a> (CC BY 4.0). Kart og ruteberegning © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>-bidragsytere (ODbL), stedssøk via <a href="https://photon.komoot.io/" target="_blank" rel="noopener">Photon</a>, ruter via <a href="https://routing.openstreetmap.de/" target="_blank" rel="noopener">FOSSGIS</a>. Offisielle farevarsler finner du hos landets meteorologiske institutt. Reisevær er ikke tilknyttet Yr eller Meteorologisk institutt.',
+      creditsWorld: 'Værvarsel fra <a href="https://www.met.no/" target="_blank" rel="noopener">Meteorologisk institutt</a> – de samme dataene som <a href="https://www.yr.no/" target="_blank" rel="noopener">Yr</a> bruker (<a href="https://creativecommons.org/licenses/by/4.0/deed.no" target="_blank" rel="noopener">CC BY 4.0</a>). Steder fra <a href="https://www.geonames.org/" target="_blank" rel="noopener">GeoNames</a> (CC BY 4.0). Kart og ruteberegning © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>-bidragsytere (ODbL), stedssøk via <a href="https://photon.komoot.io/" target="_blank" rel="noopener">Photon</a>, ruter via <a href="https://routing.openstreetmap.de/" target="_blank" rel="noopener">FOSSGIS</a>. Kart fra <a href="https://openfreemap.org/" target="_blank" rel="noopener">OpenFreeMap</a> © <a href="https://www.openmaptiles.org/" target="_blank" rel="noopener">OpenMapTiles</a>. Offisielle farevarsler finner du hos landets meteorologiske institutt. Reisevær er ikke tilknyttet Yr eller Meteorologisk institutt.',
       ghostTip: 'Dra for å kjøre en annen vei', viaTip: 'Dra for å flytte · klikk for å fjerne', updatingRoute: 'Oppdaterer ruten …', resetRoute: 'Tilbakestill rute',
       dragHint: 'Tips: dra den blå ruten på kartet for å kjøre via andre byer eller veier.', viaCount: (n) => (n === 1 ? 'via 1 punkt du har valgt' : `via ${n} punkter du har valgt`),
-      creditsAu: 'Værvarsel fra <a href="https://www.met.no/" target="_blank" rel="noopener">Meteorologisk institutt</a> – de samme dataene som <a href="https://www.yr.no/" target="_blank" rel="noopener">Yr</a> bruker (<a href="https://creativecommons.org/licenses/by/4.0/deed.no" target="_blank" rel="noopener">CC BY 4.0</a>). Kart, steder og ruteberegning © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>-bidragsytere (ODbL), stedssøk via <a href="https://photon.komoot.io/" target="_blank" rel="noopener">Photon</a>, ruter via <a href="https://routing.openstreetmap.de/" target="_blank" rel="noopener">FOSSGIS</a>. Offisielle farevarsler for Australia finner du hos <a href="https://www.bom.gov.au/" target="_blank" rel="noopener">Bureau of Meteorology</a>. Reisevær er ikke tilknyttet Yr eller Meteorologisk institutt.',
+      creditsAu: 'Værvarsel fra <a href="https://www.met.no/" target="_blank" rel="noopener">Meteorologisk institutt</a> – de samme dataene som <a href="https://www.yr.no/" target="_blank" rel="noopener">Yr</a> bruker (<a href="https://creativecommons.org/licenses/by/4.0/deed.no" target="_blank" rel="noopener">CC BY 4.0</a>). Kart, steder og ruteberegning © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>-bidragsytere (ODbL), stedssøk via <a href="https://photon.komoot.io/" target="_blank" rel="noopener">Photon</a>, ruter via <a href="https://routing.openstreetmap.de/" target="_blank" rel="noopener">FOSSGIS</a>. Kart fra <a href="https://openfreemap.org/" target="_blank" rel="noopener">OpenFreeMap</a> © <a href="https://www.openmaptiles.org/" target="_blank" rel="noopener">OpenMapTiles</a>. Offisielle farevarsler for Australia finner du hos <a href="https://www.bom.gov.au/" target="_blank" rel="noopener">Bureau of Meteorology</a>. Reisevær er ikke tilknyttet Yr eller Meteorologisk institutt.',
       pickFrom: 'Velg hvor du starter.', pickTo: 'Velg hvor du skal.', samePlace: 'Start og mål er det samme stedet.', noMatch: (q) => `Fant ikke «${q}». Prøv et annet stedsnavn.`,
       searching: 'Søker …', loading: (km) => (km ? `Henter værvarsel langs ${km} km vei …` : 'Beregner rute og henter værvarsel …'),
       loadingSub: 'Vi sjekker været i byer og tettsteder langs hele ruten.',
@@ -50,12 +50,12 @@
       map: 'Map of the route', ad: 'Advertisement',
       adPreviewTitle: 'Ad space (preview)', adPreviewText: 'A small Google ad appears here once the AdSense account is approved.',
       notConfigured: 'The weather forecast is not switched on yet: add contact information to MET_CONTACT in the .env file and restart the app.',
-      credits: 'Weather forecast from the <a href="https://www.met.no/en" target="_blank" rel="noopener">Norwegian Meteorological Institute</a> – the same data that <a href="https://www.yr.no/en" target="_blank" rel="noopener">Yr</a> uses (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>). Map and place names © <a href="https://www.kartverket.no/en" target="_blank" rel="noopener">Kartverket</a>. Routing © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors, <a href="https://routing.openstreetmap.de/" target="_blank" rel="noopener">FOSSGIS</a>. Reisevær is not affiliated with Yr or the Norwegian Meteorological Institute.',
+      credits: 'Weather forecast from the <a href="https://www.met.no/en" target="_blank" rel="noopener">Norwegian Meteorological Institute</a> – the same data that <a href="https://www.yr.no/en" target="_blank" rel="noopener">Yr</a> uses (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>). Place names and addresses © <a href="https://www.kartverket.no/en" target="_blank" rel="noopener">Kartverket</a>. Map by <a href="https://openfreemap.org/" target="_blank" rel="noopener">OpenFreeMap</a> © <a href="https://www.openmaptiles.org/" target="_blank" rel="noopener">OpenMapTiles</a>. Routing © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors, <a href="https://routing.openstreetmap.de/" target="_blank" rel="noopener">FOSSGIS</a>. Reisevær is not affiliated with Yr or the Norwegian Meteorological Institute.',
       regionAu: 'Australia', regionNo: 'Norway',
-      creditsWorld: 'Weather forecast from the <a href="https://www.met.no/en" target="_blank" rel="noopener">Norwegian Meteorological Institute</a> – the same data that <a href="https://www.yr.no/en" target="_blank" rel="noopener">Yr</a> uses (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>). Places from <a href="https://www.geonames.org/" target="_blank" rel="noopener">GeoNames</a> (CC BY 4.0). Map and routing © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors (ODbL), place search by <a href="https://photon.komoot.io/" target="_blank" rel="noopener">Photon</a>, routes by <a href="https://routing.openstreetmap.de/" target="_blank" rel="noopener">FOSSGIS</a>. For official weather warnings, see the country’s national weather service. Reisevær is not affiliated with Yr or the Norwegian Meteorological Institute.',
+      creditsWorld: 'Weather forecast from the <a href="https://www.met.no/en" target="_blank" rel="noopener">Norwegian Meteorological Institute</a> – the same data that <a href="https://www.yr.no/en" target="_blank" rel="noopener">Yr</a> uses (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>). Places from <a href="https://www.geonames.org/" target="_blank" rel="noopener">GeoNames</a> (CC BY 4.0). Map and routing © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors (ODbL), place search by <a href="https://photon.komoot.io/" target="_blank" rel="noopener">Photon</a>, routes by <a href="https://routing.openstreetmap.de/" target="_blank" rel="noopener">FOSSGIS</a>. Map by <a href="https://openfreemap.org/" target="_blank" rel="noopener">OpenFreeMap</a> © <a href="https://www.openmaptiles.org/" target="_blank" rel="noopener">OpenMapTiles</a>. For official weather warnings, see the country’s national weather service. Reisevær is not affiliated with Yr or the Norwegian Meteorological Institute.',
       ghostTip: 'Drag to take another road', viaTip: 'Drag to move · click to remove', updatingRoute: 'Updating the route …', resetRoute: 'Reset route',
       dragHint: 'Tip: drag the blue route on the map to go via other towns or roads.', viaCount: (n) => (n === 1 ? 'via 1 point you chose' : `via ${n} points you chose`),
-      creditsAu: 'Weather forecast from the <a href="https://www.met.no/en" target="_blank" rel="noopener">Norwegian Meteorological Institute</a> – the same data that <a href="https://www.yr.no/en" target="_blank" rel="noopener">Yr</a> uses (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>). Map, places and routing © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors (ODbL), place search by <a href="https://photon.komoot.io/" target="_blank" rel="noopener">Photon</a>, routes by <a href="https://routing.openstreetmap.de/" target="_blank" rel="noopener">FOSSGIS</a>. For official Australian weather warnings, see the <a href="https://www.bom.gov.au/" target="_blank" rel="noopener">Bureau of Meteorology</a>. Reisevær is not affiliated with Yr or the Norwegian Meteorological Institute.',
+      creditsAu: 'Weather forecast from the <a href="https://www.met.no/en" target="_blank" rel="noopener">Norwegian Meteorological Institute</a> – the same data that <a href="https://www.yr.no/en" target="_blank" rel="noopener">Yr</a> uses (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>). Map, places and routing © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors (ODbL), place search by <a href="https://photon.komoot.io/" target="_blank" rel="noopener">Photon</a>, routes by <a href="https://routing.openstreetmap.de/" target="_blank" rel="noopener">FOSSGIS</a>. Map by <a href="https://openfreemap.org/" target="_blank" rel="noopener">OpenFreeMap</a> © <a href="https://www.openmaptiles.org/" target="_blank" rel="noopener">OpenMapTiles</a>. For official Australian weather warnings, see the <a href="https://www.bom.gov.au/" target="_blank" rel="noopener">Bureau of Meteorology</a>. Reisevær is not affiliated with Yr or the Norwegian Meteorological Institute.',
       pickFrom: 'Choose where you start.', pickTo: 'Choose where you’re going.', samePlace: 'Start and destination are the same place.', noMatch: (q) => `Couldn’t find “${q}”. Try another place name.`,
       searching: 'Searching …', loading: (km) => (km ? `Fetching the forecast along ${km} km of road …` : 'Calculating the route and fetching the forecast …'),
       loadingSub: 'We check the weather in towns and villages along the whole route.',
@@ -244,8 +244,8 @@
   });
 
   // --- Map --------------------------------------------------------------------------------
-  // Australia: OpenStreetMap tiles, starting over Melbourne. Norway: Kartverket's topographic map.
-  // Other countries: OpenStreetMap tiles, showing the whole country.
+  // One modern vector map everywhere (OpenFreeMap with our own colours, see map-style.js), showing the user's
+  // country: Melbourne for Australia, all of Norway, otherwise the whole country.
   const VIEWS = { au: { center: [-37.8136, 144.9631], zoom: 9 }, no: { center: [64.5, 13], zoom: 5 } };
   const WORLD_VIEW = { center: [30, 10], zoom: 2 };
   const osm = () => L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
@@ -257,24 +257,26 @@
     else if (c) map.fitBounds(c.bounds, { padding: [20, 20], maxZoom: 9 });
     else map.setView(WORLD_VIEW.center, WORLD_VIEW.zoom);
   }
-  const TILES = {
-    au: () => L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-      maxZoom: 19, attribution: '© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> · <a href="https://www.met.no/" target="_blank" rel="noopener">MET Norway</a>',
-    }),
-    no: () => L.tileLayer('https://cache.kartverket.no/v1/wmts/1.0.0/topo/default/webmercator/{z}/{y}/{x}.png', {
-      maxZoom: 18, attribution: '© <a href="https://www.kartverket.no/" target="_blank" rel="noopener">Kartverket</a> · <a href="https://www.met.no/" target="_blank" rel="noopener">MET Norway</a>',
-    }),
-  };
-  const tilesFor = (r) => (TILES[r] ?? osm)();
-  const map = L.map('map', { zoomControl: true, attributionControl: true });
-  // A saved country is shown at once; otherwise a world view until the user's country is known.
+  const map = L.map('map', { zoomControl: false, attributionControl: true, zoomSnap: 0.25, zoomDelta: 0.5, wheelPxPerZoomLevel: 90 });
+  L.control.zoom({ position: 'bottomright', zoomInTitle: '+', zoomOutTitle: '−' }).addTo(map);
   map.setView(WORLD_VIEW.center, WORLD_VIEW.zoom); // until the user's country is known
-  let tiles = tilesFor(region).addTo(map);
-  function showRegionMap() {
-    map.removeLayer(tiles);
-    tiles = tilesFor(region).addTo(map);
-    showView(region);
+  // The vector map needs WebGL; without it (very old devices) OpenStreetMap's image tiles are used instead.
+  const webgl = (() => { try { const c = document.createElement('canvas'); return Boolean(c.getContext('webgl2') || c.getContext('webgl')); } catch { return false; } })();
+  // MapLibre loads as a module after this script (map-boot.mjs); if it never arrives, the image tiles take over.
+  let baseMap = null;
+  const useVector = () => {
+    if (baseMap || !L.maplibreGL || !window.ReisevaerMapStyle) return;
+    const S = window.ReisevaerMapStyle;
+    baseMap = L.maplibreGL({ style: S.url, transformStyle: (prev, style) => S.restyle(style, lang), attribution: S.attribution, interactive: false }).addTo(map);
+  };
+  const useRaster = () => { if (!baseMap) baseMap = osm().addTo(map); };
+  if (!webgl) useRaster();
+  else if (window.ReisevaerMapReady) useVector();
+  else {
+    window.addEventListener('maplibre-ready', useVector, { once: true });
+    setTimeout(useRaster, 8000);
   }
+  function showRegionMap() { showView(region); }
   map.attributionControl.setPrefix('<a href="https://leafletjs.com" target="_blank" rel="noopener">Leaflet</a>');
   const layers = L.layerGroup().addTo(map);
   const markers = new Map(); // stop id -> marker
@@ -297,12 +299,15 @@
   function drawMap(p, fit = true) {
     layers.clearLayers();
     markers.clear();
-    const line = L.polyline(p.route.line, { color: '#1f5f8b', weight: 5, opacity: 0.75, interactive: false }).addTo(layers);
+    // The route: a soft glow, a white casing and a deep blue line on top.
+    L.polyline(p.route.line, { color: '#1d6fd8', weight: 16, opacity: 0.13, interactive: false, lineCap: 'round', lineJoin: 'round' }).addTo(layers);
+    L.polyline(p.route.line, { color: '#ffffff', weight: 8.5, opacity: 1, interactive: false, lineCap: 'round', lineJoin: 'round' }).addTo(layers);
+    const line = L.polyline(p.route.line, { color: '#1d6fd8', weight: 5, opacity: 1, interactive: false, lineCap: 'round', lineJoin: 'round' }).addTo(layers);
     // A wide, invisible copy of the line catches the mouse, so the route is easy to grab and drag.
     const hit = L.polyline(p.route.line, { weight: 22, opacity: 0, className: 'route-hit' }).addTo(layers);
     setupRouteDrag(line, hit);
     for (const town of p.towns) {
-      L.circleMarker([town.lat, town.lon], { radius: 5, weight: 1, color: '#fff', fillColor: scoreColor(town.score), fillOpacity: 0.95 })
+      L.circleMarker([town.lat, town.lon], { radius: 5.5, weight: 2, color: '#fff', fillColor: scoreColor(town.score), fillOpacity: 1, className: 'town-dot' })
         .bindTooltip(`${esc(town.name)} · ${town.tempMax ?? '–'}° · ${esc(t('cloud'))} ${town.cloud ?? '–'} % · ${esc(t('dayChip')(town.day + 1))}`, { direction: 'top' })
         .addTo(layers);
     }
@@ -719,6 +724,7 @@
     applyTexts();
     datePicker.rerender();
     renderAdPreview();
+    try { if (baseMap?.getMaplibreMap) window.ReisevaerMapStyle.setLanguage(baseMap.getMaplibreMap(), lang); } catch { /* map still loading */ }
     if (lastPlan) { renderPlan(lastPlan); drawMap(lastPlan, false); } else routeCtl.render();
   }));
 

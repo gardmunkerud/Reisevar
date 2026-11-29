@@ -278,3 +278,20 @@ button, input, select { font: inherit; color: inherit; }
 .route-hint { margin: 6px 0 0; font-size: 0.86rem; color: var(--muted); }
 
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* --- Modern map look ----------------------------------------------------------------------------- */
+.map { background: #f5f2eb; }
+.leaflet-bar { border: 0 !important; border-radius: 14px !important; overflow: hidden; box-shadow: 0 6px 20px rgba(23, 37, 52, 0.16), 0 1px 3px rgba(23, 37, 52, 0.12) !important; }
+.leaflet-bar a, .leaflet-bar a:hover { width: 38px !important; height: 38px !important; line-height: 38px !important; font-size: 20px !important; font-weight: 500; color: #24313d; background: rgba(255, 255, 255, 0.94); backdrop-filter: blur(6px); border-bottom: 1px solid rgba(23, 37, 52, 0.08) !important; }
+.leaflet-bar a:hover { background: #fff; color: #1d6fd8; }
+.leaflet-bottom.leaflet-right .leaflet-control-zoom { margin: 0 14px 34px 0; }
+.leaflet-control-attribution { background: rgba(255, 255, 255, 0.78) !important; backdrop-filter: blur(6px); border-radius: 10px 0 0 0; padding: 2px 8px !important; font-size: 10.5px; color: #6b7785; }
+.leaflet-control-attribution a { color: #4d6275; }
+.leaflet-popup-content-wrapper { border-radius: 16px; box-shadow: 0 12px 32px rgba(23, 37, 52, 0.2), 0 2px 6px rgba(23, 37, 52, 0.1); }
+.leaflet-popup-tip { box-shadow: 0 6px 14px rgba(23, 37, 52, 0.12); }
+.leaflet-tooltip { border: 0; border-radius: 10px; padding: 5px 10px; box-shadow: 0 6px 18px rgba(23, 37, 52, 0.18); font-weight: 500; color: #24313d; }
+.leaflet-tooltip-top::before { border-top-color: #fff; }
+.pin { box-shadow: 0 6px 16px rgba(23, 37, 52, 0.22), 0 1px 3px rgba(23, 37, 52, 0.16); transition: transform 0.15s ease; }
+.pin-wrap:hover .pin { transform: translateY(-2px) scale(1.04); }
+.town-dot { filter: drop-shadow(0 1px 2px rgba(23, 37, 52, 0.25)); }
+.leaflet-container .maplibregl-canvas { outline: none; }

@@ -321,7 +321,11 @@ test('australia: search uses the town list first, then Photon', async () => {
 test('page: security headers, Leaflet and attribution', async () => {
   const res = await fetch(`${base}/`);
   assert.match(res.headers.get('content-security-policy'), /default-src 'self'/);
-  assert.match(res.headers.get('content-security-policy'), /cache\.kartverket\.no/);
+  // The vector map: tiles from OpenFreeMap, MapLibre's worker from our own server.
+  assert.match(res.headers.get('content-security-policy'), /connect-src 'self' https:\/\/tiles\.openfreemap\.org/);
+  assert.match(res.headers.get('content-security-policy'), /worker-src 'self'/);
+  assert.equal((await fetch(`${base}/vendor/maplibre/maplibre-gl.mjs`)).status, 200);
+  assert.equal((await fetch(`${base}/map-style.js`)).status, 200);
   assert.match(res.headers.get('content-security-policy'), /tile\.openstreetmap\.org/);
   assert.equal((await fetch(`${base}/vendor/leaflet/leaflet.js`)).status, 200);
   const js = await (await fetch(`${base}/app.js`)).text();

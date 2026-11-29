@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="color-scheme" content="light">
-  <meta name="description" content="Finn stoppestedene med best vær på bilturen din i Australia og Norge.">
+  <meta name="description" content="Finn stoppestedene med best vær på bilturen din – i Norge, Australia og resten av verden.">
   <title>Reisevær</title>
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/vendor/leaflet/leaflet.css">
@@ -19,10 +19,11 @@
           <span>Reisevær</span>
         </a>
         <div class="toggles">
-        <div class="lang region" role="group" aria-label="Land / Country">
-          <button type="button" data-region="au" aria-pressed="true" data-i18n="regionAu"></button>
-          <button type="button" data-region="no" aria-pressed="false" data-i18n="regionNo"></button>
-        </div>
+        <label class="region-pick">
+          <span class="sr-only" data-i18n="country"></span>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.6 2.4 3.8 5.2 3.8 8.5s-1.2 6.1-3.8 8.5c-2.6-2.4-3.8-5.2-3.8-8.5s1.2-6.1 3.8-8.5z"/></svg>
+          <select id="region"></select>
+        </label>
         <div class="lang" role="group" aria-label="Språk / Language">
           <button type="button" data-lang="nb" aria-pressed="true">Norsk</button>
           <button type="button" data-lang="en" aria-pressed="false">English</button>

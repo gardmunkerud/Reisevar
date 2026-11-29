@@ -15,6 +15,7 @@ const test = (name, fn) => tests.push({ name, fn });
 // --- Fake services --------------------------------------------------------------------------
 const calls = [];
 const LINE = [[10.752, 59.913], [11.1, 60.2], [11.07, 60.79], [10.47, 61.115]]; // Oslo → Hamar → Lillehammer
+const ALP_LINE = [[11.575, 48.137], [11.4, 47.27], [11.43, 46.5], [11.9, 46.0], [12.327, 45.438]]; // Munich → Innsbruck → Bolzano → Venice
 const AU_LINE = [[144.963, -37.814], [144.3, -37.65], [143.86, -37.56], [143.2, -37.4], [142.94, -37.28]]; // Melbourne → Ballarat → Ararat
 // Fake weather: Norway is sunny north of 60.6°N; Australia is sunny west of 143.9°E (Ballarat and beyond).
 function fakeForecast(lat, lon) {
@@ -45,8 +46,13 @@ http.setFetchForTesting(async (url, opts) => {
   }
   if (u.pathname.includes('/route/v1/driving/')) {
     const au = u.pathname.includes(',-');
+    if (u.pathname.includes('11.57500,48.13700')) return json({ code: 'Ok', routes: [{ distance: 420000, duration: 4.5 * 3600, geometry: { type: 'LineString', coordinates: ALP_LINE } }] });
     return json({ code: 'Ok', routes: [{ distance: au ? 205000 : 182000, duration: (au ? 2.2 : 2.4) * 3600, geometry: { type: 'LineString', coordinates: au ? AU_LINE : LINE } }] });
   }
+  if (u.host === 'photon.komoot.io' && !u.searchParams.has('bbox')) return json({ type: 'FeatureCollection', features: [
+    { type: 'Feature', properties: { name: 'Innsbrucker Platz', osm_value: 'square', city: 'Berlin', state: 'Berlin', countrycode: 'DE' }, geometry: { type: 'Point', coordinates: [13.34, 52.47] } },
+    { type: 'Feature', properties: { name: 'Innsbruck Hauptbahnhof', osm_value: 'station', city: 'Innsbruck', state: 'Tyrol', countrycode: 'AT' }, geometry: { type: 'Point', coordinates: [11.4, 47.26] } },
+  ] });
   if (u.host === 'photon.komoot.io') return json({ type: 'FeatureCollection', features: [
     { type: 'Feature', properties: { name: 'Ballarat Central', osm_value: 'suburb', city: 'Ballarat', state: 'Victoria', countrycode: 'AU' }, geometry: { type: 'Point', coordinates: [143.85, -37.56] } },
     { type: 'Feature', properties: { name: 'Ballard', osm_value: 'locality', city: 'Toowoomba', state: 'Queensland', countrycode: 'AU' }, geometry: { type: 'Point', coordinates: [151.98, -27.5] } },
@@ -91,7 +97,9 @@ test('weather: daytime summary, score and flags', () => {
 test('regions: country from coordinates and Australian time zones', () => {
   assert.equal(regions.regionOf({ lat: 59.9, lon: 10.7 }).id, 'no');
   assert.equal(regions.regionOf({ lat: -37.8, lon: 144.9 }).id, 'au');
-  assert.equal(regions.regionOf({ lat: 48.85, lon: 2.35 }), null);
+  assert.equal(regions.regionOf({ lat: 48.85, lon: 2.35 }).id, 'world');
+  assert.equal(regions.regionOf({ lat: 59.33, lon: 18.07 }).id, 'world', 'Stockholm is inside the Norway box but in Sweden');
+  assert.equal(regions.regionOf({ lat: 91, lon: 0 }), null);
   const tz = regions.auTimeZone;
   assert.equal(tz(-31.95, 115.86), 'Australia/Perth');
   assert.equal(tz(-12.46, 130.84), 'Australia/Darwin');
@@ -166,7 +174,52 @@ test('plan: input is validated', async () => {
   assert.equal((await post({ from: OSLO, to: LHMR, date: todayOslo(), days: 22 })).status, 400);
   // 182 km over 21 days is under 20 km a day.
   assert.equal((await (await post({ from: OSLO, to: LHMR, date: todayOslo(), days: 21 })).json()).error, 'too_many_days');
-  assert.equal((await post({ from: { name: 'Paris', lat: 48.85, lon: 2.35 }, to: LHMR, date: todayOslo(), days: 1 })).status, 400);
+  assert.equal((await post({ from: { name: 'Nowhere', lat: 95, lon: 2.35 }, to: LHMR, date: todayOslo(), days: 1 })).status, 400);
+});
+
+const MUC = { name: 'München', lat: 48.137, lon: 11.575 };
+const VCE = { name: 'Venezia', lat: 45.438, lon: 12.327 };
+test('world: country and time zone of any place, trips across borders', async () => {
+  assert.equal(regions.countryOf({ lat: 48.85, lon: 2.35 }), 'FR');
+  assert.equal(regions.worldTimeZone(40.71, -74.0), 'America/New_York');
+  assert.equal(regions.worldTimeZone(35.68, 139.69), 'Asia/Tokyo');
+  assert.equal(regions.worldTimeZone(-33.92, 18.42), 'Africa/Johannesburg');
+  assert.match(todayIn('us'), /^\d{4}-\d{2}-\d{2}$/);
+  // Paris-style trips: Munich to Venice crosses Austria; world towns along the way, no Norwegian warnings.
+  calls.length = 0;
+  const res = await post({ from: MUC, to: VCE, date: todayIn('de', MUC.lat, MUC.lon), days: 2 });
+  assert.equal(res.status, 200, await res.clone().text());
+  const p = await res.json();
+  assert.equal(p.region, 'world');
+  assert.ok(p.towns.length >= 3, `towns checked: ${p.towns.length}`);
+  assert.ok(p.towns.every((t) => t.lat > 45 && t.lat < 48.5), 'towns along the Alpine route');
+  assert.equal(calls.filter((c) => c.url.includes('metalerts')).length, 0);
+  for (const c of calls) assert.equal(c.ua.includes('test-contact@example.invalid'), c.url.includes('api.met.no'), c.url);
+  // A Norwegian trip dragged into Sweden switches to the worldwide rules.
+  const viaSe = await post({ from: OSLO, to: LHMR, date: todayOslo(), days: 1, vias: [{ lat: 59.38, lon: 13.5 }] });
+  assert.equal((await viaSe.json()).region, 'world');
+});
+
+test('location: the default country comes from the IP country (Vercel) or the time zone', async () => {
+  assert.equal(regions.detectCountry({ ipCountry: 'DE', timeZone: 'Europe/Oslo' }), 'de');
+  assert.equal(regions.detectCountry({ timeZone: 'Europe/Oslo' }), 'no');
+  assert.equal(regions.detectCountry({ timeZone: 'Australia/Perth' }), 'au');
+  assert.equal(regions.detectCountry({ timeZone: 'America/Chicago' }), 'us');
+  assert.equal(regions.detectCountry({ ipCountry: 'XX', timeZone: 'Nowhere/Else' }), null);
+  const viaHeader = await (await fetch(`${base}/api/info?detect=1&tz=Europe/Oslo`, { headers: { 'x-vercel-ip-country': 'JP' } })).json();
+  assert.equal(viaHeader.detected, 'jp');
+  assert.equal((await (await fetch(`${base}/api/info?detect=1&tz=Europe/Berlin`)).json()).detected, 'de');
+  assert.equal((await (await fetch(`${base}/api/info`)).json()).detected, null, 'only when the page asks');
+});
+
+test('world: search in the chosen country, then Photon with that country first', async () => {
+  const data = await (await fetch(`${base}/api/search?q=Innsbr&region=at&lang=en`)).json();
+  assert.equal(data.results[0].name, 'Innsbruck');
+  assert.match(data.results[0].detail, /Tyrol, Austria/);
+  const info = await (await fetch(`${base}/api/info?region=at`)).json();
+  const at = info.countries.find((c) => c.cc === 'at');
+  assert.ok(at && at.bounds[0][0] > 46 && at.bounds[1][0] < 49.1, JSON.stringify(at));
+  assert.ok(info.countries.length > 200);
 });
 
 test('plan: days beyond the forecast get stops without weather', async () => {

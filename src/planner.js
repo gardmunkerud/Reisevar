@@ -39,10 +39,13 @@ class PlanError extends Error {
 
 const addDays = (date, n) => new Date(Date.parse(`${date}T12:00:00Z`) + n * 864e5).toISOString().slice(0, 10);
 const todayOslo = () => weather.local(new Date().toISOString()).date;
-// Today in a region (Australia: the time zone of the given point, Sydney time by default).
-const todayIn = (regionId, lat = -33.87, lon = 151.21) => {
-  const r = regions.byId(regionId);
-  return weather.local(new Date().toISOString(), r.id === 'au' ? r.tz(lat, lon) : r.tz()).date;
+// Today in a country ('no', 'au' or another ISO code): in the time zone of the given point if there is one
+// (Australia by state, elsewhere the nearest town's zone), otherwise in the country's main time zone.
+const todayIn = (country, lat, lon) => {
+  const c = regions.countryParam(country);
+  const has = Number.isFinite(lat) && Number.isFinite(lon);
+  const tz = !has ? regions.countryTimeZone(c) : c === 'no' ? 'Europe/Oslo' : c === 'au' ? regions.auTimeZone(lat, lon) : regions.worldTimeZone(lat, lon);
+  return weather.local(new Date().toISOString(), tz).date;
 };
 const MIN_KM_PER_DAY = 20;
 
@@ -50,19 +53,24 @@ const MAX_VIAS = 10;
 function validate({ from, to, date, days, vias = [] }) {
   const isPlace = (p) => p && typeof p.name === 'string' && regions.regionOf(p);
   if (!isPlace(from) || !isPlace(to)) throw new PlanError('invalid_place');
-  const region = regions.regionOf(from);
-  if (regions.regionOf(to) !== region) throw new PlanError('different_regions');
   if (!/^\d{4}-\d{2}-\d{2}$/.test(date ?? '')) throw new PlanError('invalid_date');
   const n = Number(days);
   if (!Number.isInteger(n) || n < 1 || n > config.limits.maxDays) throw new PlanError('invalid_days');
-  const today = todayIn(region.id, from.lat, from.lon);
+  // Via points the user dragged the route through (at most MAX_VIAS).
+  if (!Array.isArray(vias) || vias.length > MAX_VIAS) throw new PlanError('invalid_via');
+  const cleanVias = vias.map((v) => ({ lat: Number(v?.lat), lon: Number(v?.lon) }));
+  if (cleanVias.some((v) => !regions.regionOf(v))) throw new PlanError('invalid_via');
+  // Norway's or Australia's own rules when the whole trip is there; the worldwide rules otherwise (also across borders).
+  const base = regions.tripRegion([from, to]);
+  if (base.error) throw new PlanError(base.error);
+  const trip = regions.tripRegion([from, to, ...cleanVias]);
+  // Dragging the route out of Australia is impossible; a Norwegian trip dragged abroad switches to the worldwide rules.
+  if (trip.error) throw new PlanError('invalid_via');
+  const region = trip.region;
+  const today = weather.local(new Date().toISOString(), region.tz(from.lat, from.lon)).date;
   if (date < today) throw new PlanError('date_past');
   // The first day must be within the forecast; later days may go beyond it.
   if (date > addDays(today, config.limits.horizonDays)) throw new PlanError('beyond_forecast');
-  // Via points the user dragged the route through (same country, at most MAX_VIAS).
-  if (!Array.isArray(vias) || vias.length > MAX_VIAS) throw new PlanError('invalid_via');
-  const cleanVias = vias.map((v) => ({ lat: Number(v?.lat), lon: Number(v?.lon) }));
-  if (cleanVias.some((v) => regions.regionOf(v) !== region)) throw new PlanError('invalid_via');
   return { days: n, region, today, vias: cleanVias.map((v) => ({ lat: Math.round(v.lat * 1e5) / 1e5, lon: Math.round(v.lon * 1e5) / 1e5 })) };
 }
 
@@ -98,8 +106,8 @@ function pickSpaced(list, count, minGapKm, taken, byWeather) {
 
 async function plan(input) {
   const { days, region, today, vias } = validate(input);
-  // Local time zone of a place (all of Norway: Oslo time; Australia: by state).
-  const tzOf = (p) => (region.id === 'au' ? region.tz(p.lat, p.lon) : region.tz());
+  // Local time zone of a place (all of Norway: Oslo time; Australia: by state; elsewhere: the nearest town's zone).
+  const tzOf = (p) => region.tz(p.lat, p.lon);
   // MET Norway's terms require contact information before any weather request is made.
   if (!config.metContact) throw new PlanError('not_configured', 503);
   const { from, to, date } = input;

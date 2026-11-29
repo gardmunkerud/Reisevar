@@ -1,8 +1,9 @@
 // Place search and towns along a route.
 // Norway: Kartverket (place names and addresses). Australia: our OpenStreetMap town list + Photon (OSM-based search).
+// Other countries: the worldwide GeoNames town list for that country + Photon, with the chosen country first.
 const { getJson } = require('./http');
 const { locateOnLine, cumulative, bbox, pointAt, distanceKm } = require('./geo');
-const { REGIONS } = require('./regions');
+const { REGIONS, WORLD, COUNTRIES } = require('./regions');
 
 const TOWNS = REGIONS.no.towns;
 
@@ -12,8 +13,9 @@ const TYPE_RANK = { By: 0, Tettsted: 1, Kommune: 2, Tettbebyggelse: 3, Bygdelag:
 
 const round = (n, d = 5) => Math.round(n * 10 ** d) / 10 ** d;
 
-async function search(q, region = 'no') {
+async function search(q, region = 'no', lang = 'en') {
   if (region === 'au') return searchAustralia(q);
+  if (region !== 'no') return searchCountry(q, region.toUpperCase(), lang);
   const query = q.trim();
   if (query.length < 2) return [];
   const term = encodeURIComponent(/[\s*]$/.test(q) || /\d/.test(query) ? query : `${query}*`);
@@ -86,6 +88,69 @@ async function searchAustralia(q) {
   const out = [];
   for (const p of [...local, ...remote]) {
     if (!out.some((u) => u.name === p.name && Math.abs(u.lat - p.lat) < 0.05 && Math.abs(u.lon - p.lon) < 0.05)) out.push(p);
+  }
+  return out.slice(0, 8);
+}
+
+// Any other country: towns in that country whose name starts with the query (largest first), then Photon
+// for everything else (suburbs, villages, addresses). Photon is not limited to the country, only steered
+// towards it, so a trip can end across the border (Munich–Venice); places in the chosen country come first.
+const regionNames = new Map();
+const countryName = (cc, lang) => {
+  const k = lang === 'nb' ? 'nb' : 'en';
+  if (!regionNames.has(k)) regionNames.set(k, new Intl.DisplayNames([k], { type: 'region' }));
+  try { return regionNames.get(k).of(cc); } catch { return cc; }
+};
+const BY_COUNTRY = new Map();
+for (const t of WORLD) { if (!BY_COUNTRY.has(t.cc)) BY_COUNTRY.set(t.cc, []); BY_COUNTRY.get(t.cc).push(t); } // largest first
+async function searchCountry(q, cc, lang) {
+  const query = q.trim();
+  if (query.length < 2) return [];
+  const f = fold(query);
+  const local = (BY_COUNTRY.get(cc) ?? [])
+    .filter((t) => fold(t.name).startsWith(f))
+    .sort((a, b) => (fold(b.name) === f) - (fold(a.name) === f))
+    .slice(0, 6)
+    .map((t) => ({ name: t.name, detail: [t.municipality !== t.name ? t.municipality : null, countryName(cc, lang)].filter(Boolean).join(', '), kind: t.type, lat: t.lat, lon: t.lon }));
+  let remote = [];
+  try {
+    const c = COUNTRIES[cc];
+    const [[s, w], [n, e]] = c ? c.bounds : [[0, 0], [0, 0]];
+    const bias = c ? `&lat=${round((s + n) / 2, 3)}&lon=${round((w + e) / 2, 3)}&zoom=6` : '';
+    const url = `https://photon.komoot.io/api/?q=${encodeURIComponent(query)}&limit=10${bias}${lang === 'en' ? '&lang=en' : ''}`;
+    const data = await getJson(url, { service: 'photon', defaultTtl: 864e5 });
+    for (const ft of data.features ?? []) {
+      const pr = ft.properties ?? {};
+      const [lon, lat] = ft.geometry?.coordinates ?? [];
+      if (!Number.isFinite(lat) || !pr.countrycode) continue;
+      const street = pr.street ? `${pr.street}${pr.housenumber ? ` ${pr.housenumber}` : ''}` : null;
+      const name = pr.name ?? street;
+      if (!name) continue;
+      const detail = [pr.name && street, pr.city !== pr.name ? pr.city : null, pr.state !== pr.name ? pr.state : null, countryName(pr.countrycode, lang)].filter(Boolean);
+      remote.push({ name, detail: [...new Set(detail)].join(', '), kind: pr.osm_value ?? pr.type ?? 'place', lat: round(lat), lon: round(lon), home: pr.countrycode === cc });
+    }
+  } catch (err) {
+    if (!local.length) throw err;
+  }
+  // Order: exact names and larger towns from our list, then Photon's towns in the chosen country (it knows local
+  // spellings such as München for Munich), then the rest of our list, other places in the country, and other countries.
+  const SETTLEMENT = new Set(['city', 'town', 'village', 'hamlet', 'suburb', 'municipality', 'locality']);
+  const MAIN = new Set(['city', 'town', 'village', 'municipality']);
+  const strong = local.filter((p) => fold(p.name) === f || p.kind === 'city').slice(0, 3);
+  const ordered = [
+    ...strong,
+    ...remote.filter((p) => p.home && MAIN.has(p.kind)),
+    ...local.filter((p) => !strong.includes(p) && p.kind === 'town'),
+    ...remote.filter((p) => p.home && SETTLEMENT.has(p.kind) && !MAIN.has(p.kind)),
+    ...local.filter((p) => !strong.includes(p)),
+    ...remote.filter((p) => p.home && !SETTLEMENT.has(p.kind)),
+    ...remote.filter((p) => !p.home),
+  ];
+  // The same place twice (e.g. Venice from our list and Venezia from Photon) is shown once.
+  const out = [];
+  for (const { home, ...p } of ordered) {
+    const near = (u, d) => Math.abs(u.lat - p.lat) < d && Math.abs(u.lon - p.lon) < d;
+    if (!out.some((u) => (u.name === p.name && near(u, 0.05)) || (SETTLEMENT.has(p.kind) && SETTLEMENT.has(u.kind) && near(u, 0.03)))) out.push(p);
   }
   return out.slice(0, 8);
 }

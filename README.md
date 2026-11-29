@@ -1,6 +1,6 @@
 # Reisevær
 
-Reisevær helps tourists plan a road trip in **Australia** or **Norway**. You choose the country at the top of the page; Australia is the default and the map opens over Melbourne. You enter where you start, where you're going, the departure date and how many days the trip should take. The app suggests stops along the route where the weather is warmest and sunniest, and it warns about bad weather on the way.
+Reisevær helps tourists plan a road trip **anywhere in the world**. You choose the country in the menu at the top of the page: Australia and Norway come first, then every other country. Australia is the default and the map opens over Melbourne. You enter where you start, where you're going, the departure date and how many days the trip should take. The app suggests stops along the route where the weather is warmest and sunniest, and it warns about bad weather on the way.
 
 - **List and map.** The stops for each day are listed on the left and in the middle of the screen, with temperature and cloud cover. An interactive map is on the right. On a phone, the map sits between the form and the list.
 - **Norwegian and English.** You can switch language at the top of the page.
@@ -39,21 +39,32 @@ The route works like a walking route in Google Maps:
 
 The server takes up to 10 via points (`vias` in POST /api/plan), all in the same country as the trip, and asks the router for a route through them in order. The router snaps each point to the nearest road. With via points, Norway no longer forces the route to stay inside Norway, because you have chosen the roads yourself.
 
-## Australia
+## Countries: Australia, Norway and the rest of the world
 
-You switch between Australia and Norway at the top of the page. In Australia, the app works like this:
+You choose the country in the menu at the top of the page. Country names come from the browser, in Norwegian or English. The app remembers the country you chose last time.
 
-| | Australia | Norway |
-|---|---|---|
-| Map | OpenStreetMap tiles, starting over Melbourne | Kartverket's topographic map |
-| Place search | Our town list first, then [Photon](https://photon.komoot.io/) (OpenStreetMap-based search) limited to Australia | Kartverket's place names and addresses |
-| Towns along the route | [data/towns-au.json](data/towns-au.json): 3,043 cities, towns and villages from OpenStreetMap (ODbL), with state | data/towns.json from Kartverket |
-| Overnight stops and stops on the way | Towns and cities first; a village only when a stretch has nothing larger | Cities and towns |
-| Local time ("today", daytime 08–20) | By state: Perth, Darwin, Adelaide, Brisbane, Sydney/Melbourne/Canberra and Hobart time, approximated from the position | Oslo time |
-| Official warnings | Not included. The footer points to the Bureau of Meteorology | MET's warnings (MetAlerts) |
-| Keeping the route inside the country | Not needed | Yes (see above) |
+**Starting in the user's own country.** On a first visit the menu starts in the country the user is in, without asking for permission and without any outside lookup:
+- On Vercel, the server reads the visitor's country from the `x-vercel-ip-country` header that Vercel adds to every request.
+- Locally, or if that header is missing, the server uses the browser's time zone instead (for example Europe/Berlin gives Germany). It picks the country of the largest town in that time zone.
+- Until the country is known, the map shows the whole world. If no country can be found, the app starts in Australia.
 
-Start and destination must be in the same country. `npm.cmd run build:towns:au` downloads the Australian town list again from the Overpass API, one state at a time.
+A country the user picks in the menu is saved and always wins. The detected country is not saved, so someone who travels starts in the country they are in.
+
+| | Australia | Norway | Every other country |
+|---|---|---|---|
+| Map | OpenStreetMap tiles, starting over Melbourne | Kartverket's topographic map | OpenStreetMap tiles, zoomed to the country |
+| Place search | Our town list first, then [Photon](https://photon.komoot.io/) (OpenStreetMap-based search) limited to Australia | Kartverket's place names and addresses | The country's towns from our world list, then Photon steered towards the country; places in the chosen country come first, but places across the border can be chosen too |
+| Towns along the route | [data/towns-au.json](data/towns-au.json): 3,043 cities, towns and villages from OpenStreetMap (ODbL), with state | data/towns.json from Kartverket | [data/towns-world.json](data/towns-world.json): 161,816 places with at least 1,000 inhabitants in 245 countries, from [GeoNames](https://www.geonames.org/) (CC BY 4.0), with region, population and time zone |
+| Overnight stops and stops on the way | Towns and cities first; a village only when a stretch has nothing larger | Cities and towns | As Australia: city ≥ 50,000 inhabitants or capital, town ≥ 3,000, otherwise village |
+| Local time ("today", daytime 08–20) | By state: Perth, Darwin, Adelaide, Brisbane, Sydney/Melbourne/Canberra and Hobart time, approximated from the position | Oslo time | The time zone of the nearest town, so the USA, Russia and Brazil get the right zone everywhere |
+| Official warnings | Not included. The footer points to the Bureau of Meteorology | MET's warnings (MetAlerts) | Not included. The footer points to the country's weather service |
+| Keeping the route inside the country | Not needed | Yes (see above) | No: trips may cross borders |
+
+**Which rules a trip gets.** The server decides from the places, not from the menu. When the start, the destination and every via point are in Norway, the Norwegian rules apply; when they are all in Australia, the Australian rules apply. Every other trip uses the worldwide rules. This includes trips across a border, such as Oslo–Stockholm or Munich–Venice. A place's country is that of the nearest town in the world list, so Stockholm counts as Sweden even though it lies inside Norway's map box. Australia has no road to any other country, so a trip can't mix Australia with anywhere else. If you drag a Norwegian route into Sweden, it switches to the worldwide rules.
+
+**Updating the town lists.**
+- `npm.cmd run build:towns:au` downloads the Australian town list again from the Overpass API, one state at a time.
+- `npm.cmd run build:towns:world` downloads the world list again from GeoNames (cities1000). This takes a few seconds. City districts and abandoned places are left out. The file is 8.4 MB and loads in about 0.2 s.
 
 Photon's public server, OpenStreetMap's tile server and FOSSGIS's routing server are free for light use. If the app gets real traffic, use a paid or self-hosted service for each of them.
 
@@ -110,11 +121,14 @@ Never click your own ads, and never ask others to. That can get the account clos
 src/server.js     web server and API (/api/search, /api/plan, /api/info), security headers, rate limit
 src/planner.js    splits the trip into days and picks the stops with the best weather
 src/weather.js    MET Locationforecast + MetAlerts, daytime summary, score and warnings
-src/places.js     place search (Kartverket) and towns along the route
+src/places.js     place search (Kartverket, town lists, Photon) and towns along the route
+src/regions.js    Norway, Australia and the world: country and time zone of any point, rules per trip
 src/route.js      driving route (OSRM)
 src/http.js       HTTP client: User-Agent, cache with Expires/If-Modified-Since, rate limiting
 src/geo.js        distances, position along the route, point in polygon
 data/towns.json   cities and towns in Norway (Kartverket)
+data/towns-au.json        cities, towns and villages in Australia (OpenStreetMap)
+data/towns-world.json     places in every country with at least 1,000 inhabitants (GeoNames)
 public/           the page: index.html, app.js, styles.css (Leaflet for the map)
 tests/run.js      tests with fake services
 ```

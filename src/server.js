@@ -5,6 +5,7 @@ const express = require('express');
 const config = require('./config');
 const places = require('./places');
 const { plan, PlanError, todayIn, addDays } = require('./planner');
+const { COUNTRIES, countryParam, detectCountry } = require('./regions');
 
 function createApp() {
   const app = express();
@@ -72,17 +73,22 @@ function createApp() {
     next();
   };
 
-  const regionParam = (req) => (req.query.region === 'au' ? 'au' : 'no');
+  // The country chosen on the page: 'no', 'au' or another country's ISO code.
+  const regionParam = (req) => countryParam(req.query.region);
+  // Every country the app knows, with the map view to show when it is chosen (names are added by the browser).
+  const countryList = Object.values(COUNTRIES).filter((c) => c.towns >= 3).map((c) => ({ cc: c.cc.toLowerCase(), bounds: c.bounds }));
   app.get('/api/info', (req, res) => {
     const today = todayIn(regionParam(req));
-    res.json({ configured: Boolean(config.metContact), today, lastDate: addDays(today, config.limits.horizonDays), maxDays: config.limits.maxDays, ads: config.ads });
+    res.json({ configured: Boolean(config.metContact), today, lastDate: addDays(today, config.limits.horizonDays), maxDays: config.limits.maxDays, ads: config.ads, countries: countryList,
+      // Only when the page asks (no country chosen yet): the visitor's likely country, for the menu's default.
+      detected: req.query.detect ? detectCountry({ ipCountry: req.get('x-vercel-ip-country'), timeZone: String(req.query.tz ?? '').slice(0, 64) }) : null });
   });
 
   app.get('/api/search', limited(1), async (req, res) => {
     const q = String(req.query.q ?? '').slice(0, 100);
     try {
       res.set('Cache-Control', 'private, max-age=300');
-      res.json({ results: await places.search(q, regionParam(req)) });
+      res.json({ results: await places.search(q, regionParam(req), req.query.lang === 'nb' ? 'nb' : 'en') });
     } catch (err) {
       res.status(502).json({ error: 'search_unavailable' });
     }

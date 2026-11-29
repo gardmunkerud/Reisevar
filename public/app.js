@@ -12,7 +12,8 @@
       adPreviewTitle: 'Annonseplass (forhåndsvisning)', adPreviewText: 'Her vises en liten Google-annonse når AdSense-kontoen er godkjent.',
       notConfigured: 'Værvarselet er ikke slått på ennå: legg inn kontaktinformasjon i MET_CONTACT i .env-filen og start appen på nytt.',
       credits: 'Værvarsel fra <a href="https://www.met.no/" target="_blank" rel="noopener">Meteorologisk institutt</a> – de samme dataene som <a href="https://www.yr.no/" target="_blank" rel="noopener">Yr</a> bruker (<a href="https://creativecommons.org/licenses/by/4.0/deed.no" target="_blank" rel="noopener">CC BY 4.0</a>). Kart og stedsnavn © <a href="https://www.kartverket.no/" target="_blank" rel="noopener">Kartverket</a>. Ruteberegning © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>-bidragsytere, <a href="https://routing.openstreetmap.de/" target="_blank" rel="noopener">FOSSGIS</a>. Reisevær er ikke tilknyttet Yr eller Meteorologisk institutt.',
-      regionAu: 'Australia', regionNo: 'Norge',
+      regionAu: 'Australia', regionNo: 'Norge', country: 'Land', otherCountries: 'Andre land',
+      creditsWorld: 'Værvarsel fra <a href="https://www.met.no/" target="_blank" rel="noopener">Meteorologisk institutt</a> – de samme dataene som <a href="https://www.yr.no/" target="_blank" rel="noopener">Yr</a> bruker (<a href="https://creativecommons.org/licenses/by/4.0/deed.no" target="_blank" rel="noopener">CC BY 4.0</a>). Steder fra <a href="https://www.geonames.org/" target="_blank" rel="noopener">GeoNames</a> (CC BY 4.0). Kart og ruteberegning © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>-bidragsytere (ODbL), stedssøk via <a href="https://photon.komoot.io/" target="_blank" rel="noopener">Photon</a>, ruter via <a href="https://routing.openstreetmap.de/" target="_blank" rel="noopener">FOSSGIS</a>. Offisielle farevarsler finner du hos landets meteorologiske institutt. Reisevær er ikke tilknyttet Yr eller Meteorologisk institutt.',
       ghostTip: 'Dra for å kjøre en annen vei', viaTip: 'Dra for å flytte · klikk for å fjerne', updatingRoute: 'Oppdaterer ruten …', resetRoute: 'Tilbakestill rute',
       dragHint: 'Tips: dra den blå ruten på kartet for å kjøre via andre byer eller veier.', viaCount: (n) => (n === 1 ? 'via 1 punkt du har valgt' : `via ${n} punkter du har valgt`),
       creditsAu: 'Værvarsel fra <a href="https://www.met.no/" target="_blank" rel="noopener">Meteorologisk institutt</a> – de samme dataene som <a href="https://www.yr.no/" target="_blank" rel="noopener">Yr</a> bruker (<a href="https://creativecommons.org/licenses/by/4.0/deed.no" target="_blank" rel="noopener">CC BY 4.0</a>). Kart, steder og ruteberegning © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>-bidragsytere (ODbL), stedssøk via <a href="https://photon.komoot.io/" target="_blank" rel="noopener">Photon</a>, ruter via <a href="https://routing.openstreetmap.de/" target="_blank" rel="noopener">FOSSGIS</a>. Offisielle farevarsler for Australia finner du hos <a href="https://www.bom.gov.au/" target="_blank" rel="noopener">Bureau of Meteorology</a>. Reisevær er ikke tilknyttet Yr eller Meteorologisk institutt.',
@@ -20,7 +21,7 @@
       searching: 'Søker …', loading: (km) => (km ? `Henter værvarsel langs ${km} km vei …` : 'Beregner rute og henter værvarsel …'),
       loadingSub: 'Vi sjekker været i byer og tettsteder langs hele ruten.',
       errors: {
-        invalid_place: 'Velg steder fra listen.', different_regions: 'Start og mål må være i samme land.', invalid_via: 'Ruten kan bare dras til steder i samme land.', invalid_date: 'Velg en gyldig dato.', invalid_days: 'Velg antall dager.',
+        invalid_place: 'Velg steder fra listen.', different_regions: 'Det går ingen kjørevei mellom Australia og andre land.', invalid_via: 'Ruten kan ikke dras dit – det går ingen kjørevei mellom Australia og andre land.', invalid_date: 'Velg en gyldig dato.', invalid_days: 'Velg antall dager.',
         date_past: 'Avreisedatoen har allerede vært.', beyond_forecast: 'Avreisen må være innen ca. 9 dager, så langt rekker værvarselet.',
         too_many_days: 'Så mange dager blir veldig korte etapper på denne ruten. Velg færre dager.',
         too_short: 'Turen er for kort til å foreslå stopp.', no_route: 'Fant ingen kjørerute mellom stedene.',
@@ -50,7 +51,8 @@
       adPreviewTitle: 'Ad space (preview)', adPreviewText: 'A small Google ad appears here once the AdSense account is approved.',
       notConfigured: 'The weather forecast is not switched on yet: add contact information to MET_CONTACT in the .env file and restart the app.',
       credits: 'Weather forecast from the <a href="https://www.met.no/en" target="_blank" rel="noopener">Norwegian Meteorological Institute</a> – the same data that <a href="https://www.yr.no/en" target="_blank" rel="noopener">Yr</a> uses (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>). Map and place names © <a href="https://www.kartverket.no/en" target="_blank" rel="noopener">Kartverket</a>. Routing © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors, <a href="https://routing.openstreetmap.de/" target="_blank" rel="noopener">FOSSGIS</a>. Reisevær is not affiliated with Yr or the Norwegian Meteorological Institute.',
-      regionAu: 'Australia', regionNo: 'Norway',
+      regionAu: 'Australia', regionNo: 'Norway', country: 'Country', otherCountries: 'Other countries',
+      creditsWorld: 'Weather forecast from the <a href="https://www.met.no/en" target="_blank" rel="noopener">Norwegian Meteorological Institute</a> – the same data that <a href="https://www.yr.no/en" target="_blank" rel="noopener">Yr</a> uses (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>). Places from <a href="https://www.geonames.org/" target="_blank" rel="noopener">GeoNames</a> (CC BY 4.0). Map and routing © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors (ODbL), place search by <a href="https://photon.komoot.io/" target="_blank" rel="noopener">Photon</a>, routes by <a href="https://routing.openstreetmap.de/" target="_blank" rel="noopener">FOSSGIS</a>. For official weather warnings, see the country’s national weather service. Reisevær is not affiliated with Yr or the Norwegian Meteorological Institute.',
       ghostTip: 'Drag to take another road', viaTip: 'Drag to move · click to remove', updatingRoute: 'Updating the route …', resetRoute: 'Reset route',
       dragHint: 'Tip: drag the blue route on the map to go via other towns or roads.', viaCount: (n) => (n === 1 ? 'via 1 point you chose' : `via ${n} points you chose`),
       creditsAu: 'Weather forecast from the <a href="https://www.met.no/en" target="_blank" rel="noopener">Norwegian Meteorological Institute</a> – the same data that <a href="https://www.yr.no/en" target="_blank" rel="noopener">Yr</a> uses (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>). Map, places and routing © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors (ODbL), place search by <a href="https://photon.komoot.io/" target="_blank" rel="noopener">Photon</a>, routes by <a href="https://routing.openstreetmap.de/" target="_blank" rel="noopener">FOSSGIS</a>. For official Australian weather warnings, see the <a href="https://www.bom.gov.au/" target="_blank" rel="noopener">Bureau of Meteorology</a>. Reisevær is not affiliated with Yr or the Norwegian Meteorological Institute.',
@@ -58,7 +60,7 @@
       searching: 'Searching …', loading: (km) => (km ? `Fetching the forecast along ${km} km of road …` : 'Calculating the route and fetching the forecast …'),
       loadingSub: 'We check the weather in towns and villages along the whole route.',
       errors: {
-        invalid_place: 'Choose places from the list.', different_regions: 'Start and destination must be in the same country.', invalid_via: 'The route can only be dragged to places in the same country.', invalid_date: 'Choose a valid date.', invalid_days: 'Choose the number of days.',
+        invalid_place: 'Choose places from the list.', different_regions: 'There is no road between Australia and other countries.', invalid_via: 'The route can’t be dragged there – there is no road between Australia and other countries.', invalid_date: 'Choose a valid date.', invalid_days: 'Choose the number of days.',
         date_past: 'The departure date has already passed.', beyond_forecast: 'Departure must be within about 9 days – that’s as far as the forecast reaches.',
         too_many_days: 'That many days makes very short stages on this route. Choose fewer days.',
         too_short: 'The trip is too short to suggest stops.', no_route: 'No driving route found between the places.',
@@ -86,8 +88,13 @@
   let lang = storage.get('reisevaer-lang') || (/^(nb|nn|no)/i.test(navigator.language || '') ? 'nb' : 'en');
   if (!T[lang]) lang = 'nb';
   const t = (k) => T[lang][k];
-  // Country: Australia (default) or Norway. Decides place search, map and time zone.
-  let region = storage.get('reisevaer-region') === 'no' ? 'no' : 'au';
+  // Country: Australia (default), Norway or any other country (lower-case ISO code). Decides place search,
+  // map and "today". Trips may still cross borders (except to and from Australia).
+  // Without a saved choice, the country is detected from where the user is (see loadInfo); Australia until then.
+  const savedRegion = /^[a-z]{2}$/.test(storage.get('reisevaer-region') || '') ? storage.get('reisevaer-region') : null;
+  let region = savedRegion || 'au';
+  let detecting = !savedRegion;
+  let countries = []; // [{ cc, bounds }] from /api/info
   const locale = () => (lang === 'en' ? 'en-GB' : 'nb-NO');
 
   const $ = (id) => document.getElementById(id);
@@ -132,8 +139,8 @@
     document.querySelectorAll('[data-i18n-placeholder]').forEach((el) => { el.placeholder = t(el.dataset.i18nPlaceholder); });
     document.querySelectorAll('[data-i18n-label]').forEach((el) => { el.setAttribute('aria-label', t(el.dataset.i18nLabel)); if (el.tagName === 'BUTTON') el.title = t(el.dataset.i18nLabel); });
     document.querySelectorAll('[data-lang]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.lang === lang)));
-    document.querySelectorAll('[data-region]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.region === region)));
-    document.querySelector('.credits p').innerHTML = t(region === 'au' ? 'creditsAu' : 'credits');
+    renderCountries();
+    document.querySelector('.credits p').innerHTML = t(region === 'au' ? 'creditsAu' : region === 'no' ? 'credits' : 'creditsWorld');
     const current = Number(els.days.value) || 2;
     els.days.innerHTML = Array.from({ length: info.maxDays }, (_, i) => `<option value="${i + 1}">${esc(t('dayN')(i + 1))}</option>`).join('');
     els.days.value = String(current);
@@ -165,6 +172,20 @@
   daysDown.addEventListener('click', () => stepDays(-1));
   els.days.addEventListener('change', updateStepper);
 
+  // Country menu: Australia and Norway first, then every other country by its name in the chosen language.
+  const regionSel = $('region');
+  function renderCountries() {
+    let names = null;
+    try { names = new Intl.DisplayNames([lang === 'en' ? 'en' : 'nb'], { type: 'region' }); } catch { /* old browser: codes */ }
+    const name = (cc) => { try { return (names && names.of(cc.toUpperCase())) || cc.toUpperCase(); } catch { return cc.toUpperCase(); } };
+    const others = countries.map((c) => c.cc).filter((cc) => cc !== 'au' && cc !== 'no')
+      .map((cc) => ({ cc, n: name(cc) })).sort((a, b) => a.n.localeCompare(b.n, locale()));
+    if (region !== 'au' && region !== 'no' && !others.some((o) => o.cc === region)) others.unshift({ cc: region, n: name(region) });
+    regionSel.innerHTML = `<option value="au">${esc(t('regionAu'))}</option><option value="no">${esc(t('regionNo'))}</option>`
+      + (others.length ? `<optgroup label="${esc(t('otherCountries'))}">${others.map((o) => `<option value="${o.cc}">${esc(o.n)}</option>`).join('')}</optgroup>` : '');
+    regionSel.value = region;
+  }
+
   // --- Place search (autocomplete) -------------------------------------------------------
   function setupPlace(role) {
     const input = els[role];
@@ -192,7 +213,7 @@
       timer = setTimeout(async () => {
         const my = ++seq;
         try {
-          const res = await fetch(`/api/search?q=${encodeURIComponent(q)}&region=${region}`);
+          const res = await fetch(`/api/search?q=${encodeURIComponent(q)}&region=${region}&lang=${lang}`);
           const data = await res.json();
           if (my !== seq) return;
           items = data.results ?? [];
@@ -216,7 +237,7 @@
     return { first: async () => {
       const q = input.value.trim();
       if (q.length < 2) return null;
-      const res = await fetch(`/api/search?q=${encodeURIComponent(q)}&region=${region}`);
+      const res = await fetch(`/api/search?q=${encodeURIComponent(q)}&region=${region}&lang=${lang}`);
       const data = await res.json();
       return data.results?.[0] ?? null;
     } };
@@ -230,7 +251,18 @@
 
   // --- Map --------------------------------------------------------------------------------
   // Australia: OpenStreetMap tiles, starting over Melbourne. Norway: Kartverket's topographic map.
+  // Other countries: OpenStreetMap tiles, showing the whole country.
   const VIEWS = { au: { center: [-37.8136, 144.9631], zoom: 9 }, no: { center: [64.5, 13], zoom: 5 } };
+  const WORLD_VIEW = { center: [30, 10], zoom: 2 };
+  const osm = () => L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    maxZoom: 19, attribution: '© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> · <a href="https://www.met.no/" target="_blank" rel="noopener">MET Norway</a>',
+  });
+  function showView(r) {
+    const c = countries.find((x) => x.cc === r);
+    if (VIEWS[r]) map.setView(VIEWS[r].center, VIEWS[r].zoom);
+    else if (c) map.fitBounds(c.bounds, { padding: [20, 20], maxZoom: 9 });
+    else map.setView(WORLD_VIEW.center, WORLD_VIEW.zoom);
+  }
   const TILES = {
     au: () => L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
       maxZoom: 19, attribution: '© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> · <a href="https://www.met.no/" target="_blank" rel="noopener">MET Norway</a>',
@@ -239,12 +271,15 @@
       maxZoom: 18, attribution: '© <a href="https://www.kartverket.no/" target="_blank" rel="noopener">Kartverket</a> · <a href="https://www.met.no/" target="_blank" rel="noopener">MET Norway</a>',
     }),
   };
-  const map = L.map('map', { zoomControl: true, attributionControl: true }).setView(VIEWS[region].center, VIEWS[region].zoom);
-  let tiles = TILES[region]().addTo(map);
+  const tilesFor = (r) => (TILES[r] ?? osm)();
+  const map = L.map('map', { zoomControl: true, attributionControl: true });
+  // A saved country is shown at once; otherwise a world view until the user's country is known.
+  if (savedRegion) showView(region); else map.setView(WORLD_VIEW.center, WORLD_VIEW.zoom);
+  let tiles = tilesFor(region).addTo(map);
   function showRegionMap() {
     map.removeLayer(tiles);
-    tiles = TILES[region]().addTo(map);
-    map.setView(VIEWS[region].center, VIEWS[region].zoom);
+    tiles = tilesFor(region).addTo(map);
+    showView(region);
   }
   map.attributionControl.setPrefix('<a href="https://leafletjs.com" target="_blank" rel="noopener">Leaflet</a>');
   const layers = L.layerGroup().addTo(map);
@@ -725,22 +760,41 @@
   datePicker.updateLabel();
   let adsDone = false;
   function loadInfo() {
-    return fetch(`/api/info?region=${region}`).then((r) => r.json()).then((data) => {
+    let tz = '';
+    try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch { /* unknown */ }
+    const detect = detecting ? `&detect=1&tz=${encodeURIComponent(tz)}` : '';
+    return fetch(`/api/info?region=${region}${detect}`).then((r) => r.json()).then((data) => {
+      const first = !countries.length;
       info = { ...info, ...data };
+      if (data.countries) countries = data.countries;
+      // First visit: start in the user's own country, unless they have already begun typing a trip.
+      if (detecting) {
+        detecting = false;
+        const known = data.detected && (data.detected === 'au' || data.detected === 'no' || countries.some((c) => c.cc === data.detected));
+        if (known && data.detected !== region && !chosen.from && !chosen.to && !els.from.value && !els.to.value && !lastPlan) {
+          setRegion(data.detected, false);
+          return;
+        }
+        if (!lastPlan) showView(region);
+      }
+      // A country remembered from last time: show it once its map view is known (unless a trip is shown).
+      if (first && countries.length && !VIEWS[region] && !lastPlan) showView(region);
       els.notice.hidden = data.configured;
       if (!els.date.value || els.date.value < data.today || els.date.value > data.lastDate) els.date.value = data.today;
       datePicker.updateLabel();
       if (!adsDone) { setupAds(data.ads); adsDone = true; }
       applyTexts();
-    }).catch(() => {});
+    }).catch(() => { if (detecting) { detecting = false; showView(region); } });
   }
   loadInfo();
 
   // Switching country clears the trip and moves the map; "today" follows the country's time zone.
-  document.querySelectorAll('[data-region]').forEach((b) => b.addEventListener('click', () => {
-    if (b.dataset.region === region) return;
-    region = b.dataset.region;
-    storage.set('reisevaer-region', region);
+  // Switching country (by the user, or once from the detected location – which is not saved, so a later
+  // visit from another country starts there).
+  function setRegion(r, save) {
+    detecting = false;
+    region = r;
+    if (save) storage.set('reisevaer-region', region);
     chosen.from = null; chosen.to = null;
     els.from.value = ''; els.to.value = '';
     lastPlan = null;
@@ -751,5 +805,6 @@
     showRegionMap();
     applyTexts();
     loadInfo();
-  }));
+  }
+  regionSel.addEventListener('change', () => { if (regionSel.value !== region) setRegion(regionSel.value, true); });
 })();

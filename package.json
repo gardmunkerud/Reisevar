@@ -2,7 +2,7 @@
   "name": "reisevaer",
   "version": "0.1.0",
   "private": true,
-  "description": "Reisevær – find the warmest and sunniest stops on a road trip in Australia or Norway, using forecasts from MET Norway (Yr).",
+  "description": "Reisevær – find the warmest and sunniest stops on a road trip anywhere in the world, using forecasts from MET Norway (Yr).",
   "main": "src/server.js",
   "scripts": {
     "start": "node src/server.js",
@@ -11,7 +11,8 @@
     "postinstall": "node scripts/copy-vendor.js",
     "test": "node tests/run.js",
     "build:towns": "node scripts/build-towns.js",
-    "build:towns:au": "node scripts/build-towns-au.js"
+    "build:towns:au": "node scripts/build-towns-au.js",
+    "build:towns:world": "node scripts/build-towns-world.js"
   },
   "engines": {
     "node": ">=20"

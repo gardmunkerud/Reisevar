@@ -186,6 +186,14 @@
     regionSel.value = region;
   }
 
+  // Search address: the query, the country chosen in the menu, the language, and where the map is centred
+  // (to favour places nearby – the map's view, not the user's GPS position).
+  const searchUrl = (q) => {
+    let at = '';
+    try { const c = map.getCenter(); at = `&lat=${c.lat.toFixed(2)}&lon=${c.lng.toFixed(2)}`; } catch { /* map not ready */ }
+    return `/api/search?q=${encodeURIComponent(q)}&region=${region}&lang=${lang}${at}`;
+  };
+
   // --- Place search (autocomplete) -------------------------------------------------------
   function setupPlace(role) {
     const input = els[role];
@@ -209,18 +217,18 @@
       chosen[role] = null;
       clearTimeout(timer);
       const q = input.value.trim();
-      if (q.length < 2) { items = []; render(); return; }
+      if (!q.length) { items = []; render(); return; }
       timer = setTimeout(async () => {
         const my = ++seq;
         try {
-          const res = await fetch(`/api/search?q=${encodeURIComponent(q)}&region=${region}&lang=${lang}`);
+          const res = await fetch(searchUrl(q));
           const data = await res.json();
           if (my !== seq) return;
           items = data.results ?? [];
           active = items.length ? 0 : -1;
           render();
         } catch { /* ignore; the user can try again */ }
-      }, 220);
+      }, q.length < 2 ? 120 : 220);
     });
     input.addEventListener('keydown', (e) => {
       if (list.hidden) return;
@@ -236,8 +244,8 @@
     input.addEventListener('blur', () => setTimeout(close, 120));
     return { first: async () => {
       const q = input.value.trim();
-      if (q.length < 2) return null;
-      const res = await fetch(`/api/search?q=${encodeURIComponent(q)}&region=${region}&lang=${lang}`);
+      if (!q.length) return null;
+      const res = await fetch(searchUrl(q));
       const data = await res.json();
       return data.results?.[0] ?? null;
     } };

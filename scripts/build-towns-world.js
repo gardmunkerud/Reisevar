@@ -43,6 +43,7 @@ function unzipFirst(buf) {
   for (const line of lines) {
     const c = line.split('\t');
     if (c.length < 18 || SKIP.has(c[7])) continue;
+    if (/ \d{1,2}( |$)/.test(c[1])) continue; // numbered city districts (Paris 15 Vaugirard, Lyon 03) – part of the city
     const pop = Number(c[14]) || 0;
     const reg = regionName.get(`${c[8]}.${c[10]}`) ?? '';
     towns.push([c[1], c[8], idx(regionIndex, regions, reg), pop, Math.round(Number(c[4]) * 1e4) / 1e4, Math.round(Number(c[5]) * 1e4) / 1e4, idx(tzIndex, tzs, c[17]), c[7] === 'PPLC' || c[7] === 'PPLA' ? 1 : 0]);

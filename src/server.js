@@ -84,11 +84,17 @@ function createApp() {
       detected: req.query.detect ? detectCountry({ ipCountry: req.get('x-vercel-ip-country'), timeZone: String(req.query.tz ?? '').slice(0, 64) }) : null });
   });
 
+  // Where the map is centred (2 decimals), to favour places nearby. Not the user's GPS position.
+  const nearParam = (req) => {
+    const lat = Number(req.query.lat);
+    const lon = Number(req.query.lon);
+    return Number.isFinite(lat) && Number.isFinite(lon) && Math.abs(lat) <= 90 && Math.abs(lon) <= 180 ? { lat: Math.round(lat * 100) / 100, lon: Math.round(lon * 100) / 100 } : null;
+  };
   app.get('/api/search', limited(1), async (req, res) => {
     const q = String(req.query.q ?? '').slice(0, 100);
     try {
       res.set('Cache-Control', 'private, max-age=300');
-      res.json({ results: await places.search(q, regionParam(req), req.query.lang === 'nb' ? 'nb' : 'en') });
+      res.json({ results: await places.search(q, regionParam(req), req.query.lang === 'nb' ? 'nb' : 'en', nearParam(req)) });
     } catch (err) {
       res.status(502).json({ error: 'search_unavailable' });
     }

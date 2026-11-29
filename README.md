@@ -8,7 +8,14 @@ Reisevær helps tourists plan a road trip **anywhere in the world**. You choose 
 
 ## How it works
 
-1. **Place search.** Place names come from Kartverket's place-name register, and addresses come from the Norwegian address register.
+1. **Place search.** The search suggests the place the user most likely means, from the very first letter. For example, someone in Norway who types "O" gets Oslo, not Ottawa. Each candidate gets a score:
+   - **Size:** ln(1 + population). Oslo scores about 13.5 and a town of 1,000 about 7.
+   - **The user's country:** +6 for places in the country chosen in the menu, which starts as the country the user is in.
+   - **Nearness:** places far from the centre of the map score lower, about −1.6 at 400 km, −3 at 2,000 km and −4.4 at 8,000 km. The page sends only the map's centre, never the user's GPS position.
+   - **Name match:** +3 for an exact match, 0 when the name starts with the query, and −2 when only a later word does (York in New York).
+   - **Where candidates come from:** one letter is answered instantly from our world town list. From two letters, Kartverket (Norway: place names and addresses) or Photon (elsewhere) is asked too. Their results have no population, so their type gives an estimate (city ≈ 9, village ≈ 6.5, farm ≈ 3).
+   - **Addresses:** a house number in the query puts addresses first.
+   - **Duplicates:** the same place from two sources is shown once. Australian places appear only when Australia is chosen, because no road leads there from other countries.
 2. **Route.** The driving route comes from an OSRM routing server. By default this is FOSSGIS's server, which is based on OpenStreetMap.
 3. **Towns along the route.** The towns come from [data/towns.json](data/towns.json): 896 cities and towns in mainland Norway, taken from Kartverket. The app picks up to 2 towns per 25 km of road, each within 12 km of the route.
 4. **Weather.** Forecasts come from MET Norway's Locationforecast 2.0, the same data that Yr uses. For each town, the app summarises the daytime weather (08–20) on the date you'll pass it.

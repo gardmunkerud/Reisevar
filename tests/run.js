@@ -212,10 +212,25 @@ test('location: the default country comes from the IP country (Vercel) or the ti
   assert.equal((await (await fetch(`${base}/api/info`)).json()).detected, null, 'only when the page asks');
 });
 
+test('search: the most likely place first – size, home country and nearness', async () => {
+  const first = async (q, region, near = '') => (await (await fetch(`${base}/api/search?q=${encodeURIComponent(q)}&region=${region}&lang=en${near}`)).json()).results;
+  // One letter is answered from our own list, without asking any outside service.
+  calls.length = 0;
+  const o = await first('O', 'no', '&lat=64.5&lon=13');
+  assert.equal(o[0].name, 'Oslo', JSON.stringify(o.map((r) => r.name)));
+  assert.equal(calls.length, 0);
+  assert.equal((await first('O', 'ca'))[0].name, 'Ottawa');
+  assert.equal((await first('Ber', 'no', '&lat=64.5&lon=13'))[0].name, 'Bergen');
+  assert.equal((await first('Ber', 'de'))[0].name, 'Berlin');
+  // Nearness: in the USA, "Spring" near Illinois gives Springfield, Illinois first.
+  const sp = await first('Springfield', 'us', '&lat=39.8&lon=-89.6');
+  assert.match(sp[0].detail, /Illinois/, JSON.stringify(sp.map((r) => r.detail)));
+});
+
 test('world: search in the chosen country, then Photon with that country first', async () => {
   const data = await (await fetch(`${base}/api/search?q=Innsbr&region=at&lang=en`)).json();
   assert.equal(data.results[0].name, 'Innsbruck');
-  assert.match(data.results[0].detail, /Tyrol, Austria/);
+  assert.equal(data.results[0].detail, 'Tyrol', 'the country is left out for places in the chosen country');
   const info = await (await fetch(`${base}/api/info?region=at`)).json();
   const at = info.countries.find((c) => c.cc === 'at');
   assert.ok(at && at.bounds[0][0] > 46 && at.bounds[1][0] < 49.1, JSON.stringify(at));
@@ -292,7 +307,9 @@ test('australia: search uses the town list first, then Photon', async () => {
   const data = await (await fetch(`${base}/api/search?q=Ballar&region=au`)).json();
   assert.equal(data.results[0].name, 'Ballarat');
   assert.equal(data.results[0].detail, 'Victoria');
-  assert.ok(data.results.some((r) => r.name === 'Ballarat Central'), JSON.stringify(data.results.map((r) => r.name)));
+  assert.ok(data.results.some((r) => r.name === 'Ballard'), JSON.stringify(data.results.map((r) => r.name)));
+  assert.ok(!data.results.some((r) => r.name === 'Ballarat Central'), 'Ballarat Central is the same place as Ballarat');
+  assert.ok(!data.results.some((r) => r.name === 'Ballari'), 'no places outside Australia');
   const info = await (await fetch(`${base}/api/info?region=au`)).json();
   assert.equal(info.today, todayIn('au'));
 });
